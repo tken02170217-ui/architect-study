@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>一級建築士 勉強アプリ 公開版</title>
+<meta name="description" content="一級建築士 学科試験の勉強アプリ（公開版）。50問の四肢択一、忘却曲線の復習、週100問ノルマ、ポモドーロ、XP・レベル・ストリーク。記録はこの端末のブラウザ内に保存されます。">
+<meta name="theme-color" content="#10182b">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="assets/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="建築士勉強">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: dark;
+  --bg:#10182b; --surface:#1a2438; --surface2:#232f4a; --text:#f4f1ea; --dim:#a7b0c4;
+  --border:#2e3c5c; --accent:#f5b83d; --coral:#ff6b4a; --mint:#3ddc97; --radius:16px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"M PLUS Rounded 1c",system-ui,-apple-system,"Hiragino Maru Gothic ProN",sans-serif;font-size:16px;line-height:1.5}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer;min-height:36px}
+button:disabled{opacity:.5;cursor:default}
+main{max-width:42rem;margin:0 auto;padding:0 16px calc(7rem + env(safe-area-inset-bottom))}
+h2,h3{margin:0}
+.fd{font-family:"M PLUS Rounded 1c",system-ui,sans-serif}
+.xl{font-weight:800}
+.dim{color:var(--dim)}
+.small{font-size:12px}
+.sm2{font-size:14px}
+.card{background:var(--surface);border-radius:var(--radius);padding:16px}
+.card2{background:var(--surface2);border-radius:12px;padding:12px}
+.btn{display:block;width:100%;border-radius:12px;padding:12px;font-weight:800;text-align:center;font-size:16px}
+.btn-accent{background:var(--accent);color:#10182b}
+.btn-coral{background:var(--coral);color:#fff}
+.btn-surface{background:var(--surface);color:var(--text)}
+.btn-surface2{background:var(--surface2);color:var(--text)}
+.btn-ghost{border:1px solid var(--border);color:var(--dim);font-size:14px}
+.bar{overflow:hidden;border-radius:999px;background:var(--surface2)}
+.bar>div{height:100%;border-radius:999px}
+.chip{display:inline-block;border-radius:999px;padding:4px 8px;font-size:12px;font-weight:700;background:var(--surface2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pillbtn{border-radius:999px;padding:6px 12px;font-size:14px;font-weight:700;background:var(--surface2);color:var(--dim)}
+.notice{margin-top:12px;display:flex;align-items:flex-start;justify-content:space-between;gap:8px;border:1px solid var(--border);background:var(--surface2);border-radius:12px;padding:8px 12px;font-size:14px}
+.notice button{flex-shrink:0;padding:0 4px;color:var(--dim);min-height:32px}
+nav#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:10;border-top:1px solid var(--border);background:var(--surface);padding-bottom:env(safe-area-inset-bottom)}
+nav#tabbar .inner{max-width:42rem;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav#tabbar button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;font-size:12px;font-weight:700;color:var(--dim);min-height:52px}
+nav#tabbar button.on{color:var(--accent)}
+nav#tabbar .ic{font-size:20px;line-height:1.2}
+@keyframes combo-pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+.combo-pop{animation:combo-pop .3s ease}
+@keyframes xp-float{0%{opacity:0;transform:translateY(6px)}20%{opacity:1}100%{opacity:1;transform:translateY(0)}}
+.xp-float{animation:xp-float .35s ease}
+@media (prefers-reduced-motion: reduce){.combo-pop,.xp-float{animation:none}}
+.choice{display:block;width:100%;text-align:left;border:2px solid var(--border);background:var(--surface);border-radius:12px;padding:12px;font-size:16px;line-height:1.6}
+.choice .num{margin-right:8px;font-weight:800;color:var(--dim)}
+.choice.ok{background:#14382a;border-color:var(--mint)}
+.choice.ng{background:#40231c;border-color:var(--coral)}
+.choice.faded{opacity:.7}
+.viz figure{margin:12px 0 0;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface2)}
+.viz figcaption{border-bottom:1px solid var(--border);padding:8px 12px;font-size:14px;font-weight:700}
+.viz img{width:100%;height:176px;object-fit:cover;display:block}
+.viz svg{display:block;width:100%;height:auto}
+.viz p{padding:8px 12px;font-size:12px;line-height:1.65;margin:0}
+.viz p+p{padding-top:0;color:var(--dim)}
+.modecard{display:block;width:100%;text-align:left;background:var(--surface);border-radius:var(--radius);padding:16px}
+.badge{display:inline-block;margin-left:8px;border-radius:999px;background:var(--coral);color:#fff;padding:2px 8px;font-size:12px;font-weight:700;vertical-align:2px}
+.weekitem{border-radius:12px;background:var(--surface);padding:12px}
+.weekitem.now{border:2px solid var(--accent)}
+input[type=file]{display:none}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="tabbar" aria-label="メインメニュー"><div class="inner" id="tabbar-inner"></div></nav>
+<script src="assets/viz.js"></script>
+<script>
+"use strict";
+/* ================= 問題バンク（Muse内アプリ版と同一の50問） ================= */
+const QUESTIONS = [{"id":"keikaku-01","subject":"計画","unit":"都市計画・防犯計画","stars":1,"text":"CPTED（防犯環境設計）の考え方として、最も適当なものはどれか。","choices":["建物の配置や開口部の工夫により自然な監視性を高め、犯罪の機会そのものを減らす","防犯カメラと警備員を増やし、監視を機械化することで犯罪を抑止する","敷地の周囲に高い塀を設け、外部からの接近を完全に遮断する","犯罪の発生後に迅速に対応できるよう、通報設備の整備を中心に計画する"],"answer":0,"explanation":"CPTEDは「自然監視」「接近の制御」「領域性の強化」「維持管理活動の促進」を組み合わせ、犯罪が起きにくい環境を設計する手法。カメラ等の機械的監視は補助的な位置づけ。","sourceNote":"講座テキスト 学科I 計画「都市計画」要点","visual":{"kind":"cpted","title":"CPTED：見通しで犯罪の機会を減らす","caption":"高い塀で囲うのではなく、窓や出入口からの「自然な監視の目」と見通しの良さで、近づきにくい環境をつくるのがCPTED。"}},{"id":"keikaku-02","subject":"計画","unit":"都市計画・交通計画","stars":1,"text":"TOD（公共交通指向型開発）の説明として、最も適当なものはどれか。","choices":["大規模な駐車場を備えた郊外型の商業施設を幹線道路沿いに開発する手法","鉄道駅等の公共交通結節点を中心に、徒歩圏内に住宅・商業・業務機能を集積させる開発手法","自動車交通を前提として、住宅地を低密度に広げる開発手法","物流施設を都心部に集積させ、貨物輸送の効率化を図る開発手法"],"answer":1,"explanation":"TODはTransit Oriented Developmentの略。駅を中心とした徒歩圏に都市機能を集積し、自動車依存を下げて公共交通の利用を促す考え方。","sourceNote":"講座テキスト 学科I 計画「都市計画」要点","visual":{"kind":"tod","title":"TOD：駅を中心に徒歩圏へ集積","caption":"駅から徒歩圏（目安800m）に住宅・商業・業務を集める。郊外に広げて車に頼る開発とは逆の考え方。"}},{"id":"keikaku-03","subject":"計画","unit":"建築作品・近代建築","stars":1,"text":"ル・コルビュジエが提唱した「近代建築の5原則」に含まれないものはどれか。","choices":["ピロティ","自由な平面","水平連続窓","切妻屋根"],"answer":3,"explanation":"5原則はピロティ、屋上庭園、自由な平面、自由な立面、水平連続窓。サヴォア邸（1931年）がその代表作で、屋根は庭園として使われる平らな屋上。","sourceNote":"コンパクト建築作品集「近代建築」要点","visual":{"kind":"five-points","title":"近代建築の5原則とサヴォア邸","caption":"ピロティ／屋上庭園／自由な平面／自由な立面／水平連続窓。写真のサヴォア邸（1931）が5原則を体現した代表作で、「切妻屋根」は含まれない。","photo":"savoye","credit":"写真：サヴォア邸（ル・コルビュジエ）／出典：edasi.org 掲載写真"}},{"id":"keikaku-04","subject":"計画","unit":"建築作品・近代建築","stars":1,"text":"滝の上に張り出したテラスをもつ住宅「落水荘（フォーリングウォーター）」の設計者は誰か。","choices":["ミース・ファン・デル・ローエ","ル・コルビュジエ","フランク・ロイド・ライト","アルヴァ・アアルト"],"answer":2,"explanation":"落水荘（1939年、アメリカ・ペンシルベニア州）はフランク・ロイド・ライトの代表作。自然と調和する「有機的建築」の象徴として知られる。","sourceNote":"コンパクト建築作品集「近代建築」要点","visual":{"kind":"photo-fallingwater","title":"落水荘（フォーリングウォーター）","caption":"滝の上にコンクリートのテラスが張り出す、フランク・ロイド・ライトの代表作（1939）。石積みの壁と水平なテラスの対比が特徴。","photo":"fallingwater","credit":"写真：落水荘（F. L. ライト）／出典：画像検索（Pinterest掲載写真）"}},{"id":"keikaku-05","subject":"計画","unit":"建築作品・戦後建築","stars":2,"text":"丹下健三が設計した国立代々木競技場（第一体育館）の屋根の構造形式として、最も適当なものはどれか。","choices":["鉄骨ラーメン構造","主ケーブルによる吊り構造（懸垂構造）","鉄筋コンクリート造の折板構造","木造の格子シェル構造"],"answer":1,"explanation":"代々木競技場（1964年）は、2本の主塔から張った主ケーブルに屋根を吊る懸垂構造。丹下健三の代表作で、東京オリンピックの会場として建設された。","sourceNote":"コンパクト建築作品集「日本の現代建築」要点","visual":{"kind":"yoyogi-suspension","title":"代々木競技場：主ケーブルで屋根を吊る","caption":"2本の主塔から張った主ケーブルに屋根を吊る懸垂構造。写真でも、塔から斜めに下がるケーブルと大きく反った屋根面が見える。","photo":"yoyogi","credit":"写真：国立代々木競技場（丹下健三）／出典：postize.com 掲載写真"}},{"id":"keikaku-06","subject":"計画","unit":"住宅計画","stars":2,"text":"コーポラティブハウスの説明として、最も適当なものはどれか。","choices":["事業者が建設した住宅を、入居者に賃貸する方式の集合住宅","入居希望者が建設組合を結成し、企画・設計段階から参加して共同で建設する集合住宅","共同の食堂やラウンジをもち、住み手同士の交流を重視する賃貸住宅","地方公共団体が建設し、低所得者に賃貸する集合住宅"],"answer":1,"explanation":"コーポラティブハウスは入居予定者自身が組合を作り、設計段階から参加して建設する方式。間取り等に住み手の希望を反映できるのが特徴。","sourceNote":"講座テキスト 学科I 計画「住宅計画」要点","visual":{"kind":"cooperative","title":"コーポラティブハウス：住み手が作る側に回る","caption":"入居希望者が組合を作り、企画・設計の段階から参加して共同で建てる。事業者が建てて売る・貸す方式との違いがポイント。"}},{"id":"keikaku-07","subject":"計画","unit":"住宅計画","stars":2,"text":"コレクティブハウスの説明として、最も適当なものはどれか。","choices":["各住戸に全ての設備を完備し、共用部を最小限にした集合住宅","高齢者が医療サービスを受けながら居住する施設型の住宅","個々の住戸の設備を一部簡素化する代わりに、共同の食堂やラウンジ等の共用空間を充実させた集合住宅","企業の独身寮を改修して家族向けに転用した集合住宅"],"answer":2,"explanation":"コレクティブハウスはスウェーデン発祥。共用空間での共同の食事や交流を通じて、住み手同士が支え合う暮らしを目指す集合住宅。","sourceNote":"講座テキスト 学科I 計画「住宅計画」要点","visual":{"kind":"collective","title":"コレクティブハウス：共用部を豊かに","caption":"各住戸の設備は一部簡素化し、その分、共同の食堂・ラウンジを充実させる。食事や交流を通じた支え合いが狙い。"}},{"id":"keikaku-08","subject":"計画","unit":"都市計画・地区計画","stars":2,"text":"地区計画制度の説明として、最も適当なものはどれか。","choices":["地区の特性に応じて、建築物の用途・形態や公共施設の配置等を地区単位で定める都市計画の制度","国が全国一律の基準で建築物の高さを制限する制度","用途地域の指定を廃止し、開発を自由化する制度","一定規模以上の開発行為について開発許可を不要とする制度"],"answer":0,"explanation":"地区計画は都市計画法に基づき、市町村が地区レベルできめ細かく定める計画。地区施設の配置や建築物等の用途・形態の制限などを定めることができる。","sourceNote":"講座テキスト 学科I 計画「都市計画」要点","visual":{"kind":"district-plan","title":"地区計画：地区単位できめ細かく定める","caption":"地区施設（道路・公園など）の配置や、建築物の用途・形態の制限を、地区の特性に合わせて市町村が定める制度。"}},{"id":"keikaku-09","subject":"計画","unit":"住宅計画・住様式","stars":1,"text":"戦後の公営住宅の設計で重視された「食寝分離」の考え方として、最も適当なものはどれか。","choices":["食事をする場所と調理をする場所を分離する","食事をする場所と就寝する場所を分離し、生活の質を高める","親の寝室と子どもの寝室を分離する","食事の場所を玄関に近づけて配膳を効率化する"],"answer":1,"explanation":"食寝分離は、食事と就寝の場を分けることで衛生と生活の質を高める考え方。ダイニングキッチン（DK）をもつ51C型などの標準設計を通じて普及した。","sourceNote":"講座テキスト 学科I 計画「住宅計画」要点","visual":{"kind":"shokushin","title":"食寝分離：食べる場と寝る場を分ける","caption":"食事の場（DK）と就寝の場を分けることで生活の質を高める考え方。戦後の標準設計（51C型など）で普及した。"}},{"id":"keikaku-10","subject":"計画","unit":"建築作品・近代建築","stars":2,"text":"1929年のバルセロナ万国博覧会のドイツ館「バルセロナ・パビリオン」の設計者は誰か。","choices":["ワルター・グロピウス","ミース・ファン・デル・ローエ","マルセル・ブロイヤー","ヨーゼフ・ホフマン"],"answer":1,"explanation":"バルセロナ・パビリオンはミース・ファン・デル・ローエの作品。十字形の柱、大理石やオニキスの壁による流れるような空間構成で知られ、「Less is more」を体現する。","sourceNote":"コンパクト建築作品集「近代建築」要点","visual":{"kind":"photo-barcelona","title":"バルセロナ・パビリオン","caption":"ミース・ファン・デル・ローエ（1929）。十字形の柱、オニキスや大理石の壁、平らな屋根で「流れる空間」をつくった。","photo":"barcelona","credit":"写真：バルセロナ・パビリオン（ミース）／出典：画像検索（Pinterest掲載写真）"}},{"id":"kankyo-01","subject":"環境・設備","unit":"SI単位・熱","stars":1,"text":"熱伝導率のSI単位として、正しいものはどれか。","choices":["W/(m²・K)","W/(m・K)","J/(kg・K)","W/m²"],"answer":1,"explanation":"熱伝導率の単位は W/(m・K)。W/(m²・K) は熱貫流率・熱伝達率、J/(kg・K) は比熱の単位。単位の取り違えは頻出の引っかけ。","sourceNote":"講座テキスト 学科II 環境・設備「SI単位」要点","visual":{"kind":"heat-units","title":"熱まわりの単位の見分け方","caption":"熱伝導率 λ は W/(m・K)。分母に m² が付くのは熱貫流率・熱伝達率、J/(kg・K) は比熱。形の違いで見分ける。"}},{"id":"kankyo-02","subject":"環境・設備","unit":"日照・日射","stars":2,"text":"東京（北緯約35.7°）における冬至の南中高度として、最も近いものはどれか。","choices":["約31°","約55°","約78°","約90°"],"answer":0,"explanation":"南中高度は 90° − 緯度 ± 23.4°（夏至は＋、冬至は−）。冬至は 90 − 35.7 − 23.4 ≒ 31°。夏至は約78°になる。","sourceNote":"講座テキスト 学科II 環境・設備「日照・日射」要点","visual":{"kind":"sun-altitude","title":"南中高度：冬至は約31°、夏至は約78°","caption":"南中高度 ＝ 90° − 緯度 ± 23.4°。東京（緯度35.7°）では冬至 90−35.7−23.4 ≒ 31°、夏至は約78°まで上がる。"}},{"id":"kankyo-03","subject":"環境・設備","unit":"採光・照明","stars":1,"text":"昼光率の説明として、最も適当なものはどれか。","choices":["室内のある点における照度と、その時刻の全天空照度との比を百分率で表したもの","窓面積と床面積との比を百分率で表したもの","直射日光による室内照度と全天空照度との比を表したもの","昼間の照明点灯時間の割合を表したもの"],"answer":0,"explanation":"昼光率は「室内照度 ÷ 全天空照度 × 100（%）」。天空光のみを対象とし、直射日光は含めない。時刻や天候で両者が連動するため、採光の指標として安定している。","sourceNote":"講座テキスト 学科II 環境・設備「採光・照明」要点","visual":{"kind":"daylight-factor","title":"昼光率 ＝ 室内照度 ÷ 全天空照度","caption":"直射日光は含めず、天空光だけが対象。室内の点の明るさを、その時刻の屋外（全天空）照度との比で表すため、天候に左右されにくい。"}},{"id":"kankyo-04","subject":"環境・設備","unit":"換気","stars":1,"text":"第3種換気方式の説明として、最も適当なものはどれか。","choices":["給気・排気の両方を機械（ファン）で行う方式","給気を機械、排気を自然排気口で行う方式","給気を自然給気口、排気を機械（ファン）で行う方式で、便所や浴室等に用いられる","給気・排気の両方を自然の通風力で行う方式"],"answer":2,"explanation":"第1種＝給排気とも機械、第2種＝給気のみ機械（クリーンルーム等）、第3種＝排気のみ機械。住宅の便所・浴室や台所のレンジフードは第3種が一般的。","sourceNote":"講座テキスト 学科II 環境・設備「換気」要点","visual":{"kind":"ventilation-3","title":"換気方式：第3種は「排気だけ機械」","caption":"第1種＝給気・排気とも機械、第2種＝給気のみ機械、第3種＝排気のみ機械（自然給気）。便所・浴室は臭気や湿気を出す側なので第3種。"}},{"id":"kankyo-05","subject":"環境・設備","unit":"室内気候・空気環境","stars":1,"text":"建築物衛生法（ビル管理法）における室内の二酸化炭素濃度の基準値として、正しいものはどれか。","choices":["350 ppm以下","1,000 ppm以下","5,000 ppm以下","10,000 ppm以下"],"answer":1,"explanation":"特定建築物の空気環境基準では、二酸化炭素の含有率は1,000 ppm以下。一酸化炭素は10 ppm以下（大気汚染が著しい場合は20 ppm以下）。","sourceNote":"講座テキスト 学科II 環境・設備「室内気候」要点","visual":{"kind":"co2-gauge","title":"CO₂濃度の基準：1,000 ppm以下","caption":"建築物衛生法の空気環境基準。外気は約400 ppmで、人の呼気で室内は上がっていく。1,000 ppmが換気状態の目安の上限。"}},{"id":"kankyo-06","subject":"環境・設備","unit":"音響","stars":2,"text":"セイビン（サビン）の残響式 T = 0.161 V/A において、室容積 V が2倍になり、吸音力 A が変わらない場合、残響時間 T はどうなるか。","choices":["約1/2倍になる","変わらない","約2倍になる","約4倍になる"],"answer":2,"explanation":"残響時間は室容積に比例し、吸音力に反比例する。V が2倍で A が同じなら T は約2倍。A は等価吸音面積（吸音率×面積の合計）。","sourceNote":"講座テキスト 学科II 環境・設備「音響」要点","visual":{"kind":"reverberation","title":"残響時間は容積に比例、吸音力に反比例","caption":"セイビンの式 T = 0.161 V/A。部屋が大きいほど響きは長く、吸音材が多いほど短くなる。Vが2倍なら T も2倍。"}},{"id":"kankyo-07","subject":"環境・設備","unit":"熱・結露","stars":1,"text":"冬期における壁の室内側表面結露を防ぐ方法として、最も適当なものはどれか。","choices":["断熱性を高め、室内側の壁表面温度を露点温度以上に保つ","室内の相対湿度を高く保つ","壁の室内側表面温度を下げる","換気を止めて室内の水蒸気を逃がさない"],"answer":0,"explanation":"表面結露は壁表面温度が室内空気の露点温度を下回ると発生する。断熱強化で表面温度を上げることが基本対策で、湿度を上げる・表面温度を下げるのは逆効果。","sourceNote":"講座テキスト 学科II 環境・設備「熱・結露」要点","visual":{"kind":"condensation","title":"表面結露：壁表面が露点を下回ると起こる","caption":"室内の湿った空気が冷えた壁表面に触れ、表面温度が露点温度を下回ると水滴になる。断熱を高めて表面温度を上げるのが基本対策。"}},{"id":"kankyo-08","subject":"環境・設備","unit":"熱・断熱","stars":1,"text":"熱貫流率（U値）に関する説明として、最も適当なものはどれか。","choices":["値が大きいほど断熱性能が高い","値が小さいほど断熱性能が高い","単位は W/(m・K) である","外壁の色によってのみ決まる"],"answer":1,"explanation":"熱貫流率は壁体を通過する熱の流れやすさで、単位は W/(m²・K)。小さいほど熱が逃げにくく断熱性能が高い。熱伝導率の単位 W/(m・K) と区別する。","sourceNote":"講座テキスト 学科II 環境・設備「熱・結露」要点","visual":{"kind":"u-value","title":"U値（熱貫流率）：小さいほど熱が逃げにくい","caption":"壁を通り抜ける熱の流れやすさ。断熱材を厚くすると熱抵抗が増え、U値は小さくなる。単位は W/(m²・K)。"}},{"id":"kankyo-09","subject":"環境・設備","unit":"色彩","stars":2,"text":"マンセル表色系における色の三属性の組合せとして、正しいものはどれか。","choices":["色相・明度・彩度","赤・緑・青","光束・照度・輝度","色温度・演色性・グレア"],"answer":0,"explanation":"マンセル表色系は色相（Hue）・明度（Value）・彩度（Chroma）の三属性で色を表す。表記は HV/C（例：5R 4/14）の形。","sourceNote":"講座テキスト 学科II 環境・設備「色彩」要点","visual":{"kind":"munsell","title":"マンセル表色系：色相・明度・彩度","caption":"色を「色相（Hue）・明度（Value）・彩度（Chroma）」の3属性で表す。表記は 5R 4/14 のように HV/C の形。"}},{"id":"kankyo-10","subject":"環境・設備","unit":"採光・照明","stars":1,"text":"照度の単位として、正しいものはどれか。","choices":["ルーメン（lm）","ルクス（lx）","カンデラ（cd）","cd/m²"],"answer":1,"explanation":"照度はルクス（lx）＝ lm/m²。ルーメンは光束、カンデラは光度、cd/m² は輝度の単位。測光量の4点セットは頻出。","sourceNote":"講座テキスト 学科II 環境・設備「採光・照明」要点","visual":{"kind":"photometric","title":"測光量の4点セット","caption":"光束 lm（光の量）→ 面に届くと照度 lx（lm/m²）、光源の強さが光度 cd、面の明るさの見え方が輝度 cd/m²。単位の対応で覚える。"}},{"id":"houki-01","subject":"法規","unit":"用途地域・高さ制限","stars":1,"text":"第一種低層住居専用地域内における建築物の高さの限度（絶対高さ制限）として、建築基準法上、正しいものはどれか。","choices":["都市計画で定める10m又は12m","一律に15m","一律に20m","制限はない"],"answer":0,"explanation":"第一種・第二種低層住居専用地域（および田園住居地域）では、都市計画で定める10m又は12mを超えてはならない（法55条）。低層住居専用地域だけに適用される絶対高さ制限。","sourceNote":"問題集 学科III 法規「用途地域」要点","visual":{"kind":"absolute-height","title":"絶対高さ制限：10m又は12m","caption":"第一種・第二種低層住居専用地域（と田園住居地域）だけの制限。都市計画で10mか12mのどちらかを定める。"}},{"id":"houki-02","subject":"法規","unit":"高さ制限・斜線制限","stars":1,"text":"道路斜線制限における高さの勾配として、住居系の用途地域内に適用される数値はどれか。","choices":["1.25","1.5","1.0","2.0"],"answer":0,"explanation":"道路斜線の勾配は、住居系用途地域では1.25、それ以外の用途地域では1.5（法56条・令130条）。前面道路の反対側境界線からの水平距離に応じた適用距離の範囲内で制限される。","sourceNote":"問題集 学科III 法規「高さ制限」要点","visual":{"kind":"road-slope","title":"道路斜線：住居系は勾配1.25","caption":"前面道路の反対側の境界線から、水平距離×1.25の高さまでが建てられる範囲。住居系以外は1.5で、少し緩くなる。"}},{"id":"houki-03","subject":"法規","unit":"面積・容積率","stars":2,"text":"住宅の用途に供する地階（天井が地盤面からの高さ1m以下にあるもの）の床面積は、容積率の算定において、住宅部分の床面積の合計のうち、延べ面積のどれだけを限度として算入しないことができるか。","choices":["1/2","1/3","1/5","1/10"],"answer":1,"explanation":"地階の住宅部分は、延べ面積の1/3を限度に容積率の算定基礎となる延べ面積から除外できる（法52条2項）。地階の緩和の代表例。","sourceNote":"問題集 学科III 法規「容積率」要点","visual":{"kind":"basement-far","title":"容積率の地階緩和：住宅部分は1/3まで不算入","caption":"天井が地盤面から1m以下にある住宅の地階は、延べ面積の1/3を限度に、容積率の計算から外すことができる。"}},{"id":"houki-04","subject":"法規","unit":"確認申請","stars":1,"text":"建築確認の申請先として、建築基準法上、正しいものはどれか。","choices":["都道府県知事のみ","市町村長のみ","建築主事又は指定確認検査機関","国土交通大臣"],"answer":2,"explanation":"建築主は、建築主事の確認を受けるか、国土交通大臣等の指定を受けた指定確認検査機関に確認審査を求めることができる（法6条）。","sourceNote":"問題集 学科III 法規「確認申請」要点","visual":{"kind":"confirmation-flow","title":"建築確認の流れと申請先","caption":"申請先は建築主事か指定確認検査機関のどちらか。確認済証が交付されて初めて工事に着手できる。"}},{"id":"houki-05","subject":"法規","unit":"防火地域","stars":2,"text":"防火地域内において、耐火建築物としなければならない建築物の規模として、正しいものはどれか。","choices":["延べ面積が50m²を超えるもの","延べ面積が100m²を超えるもの、又は階数が3以上のもの","延べ面積が200m²を超えるもの","延べ面積が500m²を超えるもの"],"answer":1,"explanation":"防火地域内では、階数が3以上又は延べ面積が100m²を超える建築物は耐火建築物とし、それ以外は耐火建築物又は準耐火建築物とする（法61条）。","sourceNote":"問題集 学科III 法規「防火・準防火地域」要点","visual":{"kind":"fire-zone","title":"防火地域：3階以上又は100m²超は耐火建築物","caption":"防火地域では規模の大きいものは耐火建築物に、それ以外も耐火又は準耐火建築物にしなければならない。"}},{"id":"houki-06","subject":"法規","unit":"用語の定義","stars":1,"text":"建築基準法における「建築物」の定義として、正しいものはどれか。","choices":["土地に定着する工作物のうち、屋根及び柱若しくは壁を有するもの","床面積が10m²を超える工作物のすべて","人が居住する目的で使用される工作物に限る","恒久的に使用される工作物に限る"],"answer":0,"explanation":"建築物は「土地に定着する工作物のうち、屋根及び柱若しくは壁を有するもの（これに類する構造のものを含む）」等と定義される（法2条一号）。面積や居住目的は要件ではない。","sourceNote":"問題集 学科III 法規「総則・定義」要点","visual":{"kind":"building-definition","title":"「建築物」の定義：屋根＋柱又は壁","caption":"土地に定着し、屋根と柱（又は壁）がある工作物が建築物。面積の大小や、人が住むかどうかは関係ない。"}},{"id":"houki-07","subject":"法規","unit":"高さ制限・北側斜線","stars":2,"text":"第一種低層住居専用地域内における北側斜線制限において、真北方向の隣地境界線からの立ち上がりの高さとして、正しいものはどれか。","choices":["5m","10m","15m","20m"],"answer":0,"explanation":"北側斜線は、低層住居専用地域では隣地境界線から垂直距離5mを立ち上がりとし、勾配1.25で制限する。中高層住居専用地域では立ち上がり10m（法56条）。","sourceNote":"問題集 学科III 法規「高さ制限」要点","visual":{"kind":"north-slope","title":"北側斜線：立ち上がり5m＋勾配1.25（低層）","caption":"北側の隣地の日当たりを守る制限。真北方向の隣地境界線から5m立ち上がり、そこから1.25の勾配。中高層住居専用地域では立ち上がり10m。"}},{"id":"houki-08","subject":"法規","unit":"確認申請","stars":2,"text":"防火地域及び準防火地域以外の区域内において、確認申請が不要となる増築の規模として、正しいものはどれか。","choices":["増築部分の床面積が5m²以内のもの","増築部分の床面積が10m²以内のもの","増築部分の床面積が20m²以内のもの","増築部分の床面積が30m²以内のもの"],"answer":1,"explanation":"防火・準防火地域外では、増築・改築・移転部分の床面積が10m²以内の場合は確認申請が不要（法6条2項）。防火地域内では面積にかかわらず必要になる点に注意。","sourceNote":"問題集 学科III 法規「確認申請」要点","visual":{"kind":"exemption-10","title":"確認不要の増築：防火・準防火地域外で10m²以内","caption":"増築・改築・移転の部分が10m²以内なら、防火・準防火地域の外では確認申請が不要。地域内では面積にかかわらず必要。"}},{"id":"houki-09","subject":"法規","unit":"日影規制","stars":3,"text":"第一種低層住居専用地域内における日影規制の測定面（平均地盤面からの高さ）として、正しいものはどれか。","choices":["1.5m","4m","6.5m","10m"],"answer":0,"explanation":"日影の測定面は、低層住居専用地域等では平均地盤面から1.5m、中高層住居専用地域等では4m又は6.5m（地方公共団体の条例で定める）。対象建築物の高さ要件（軒高7m超又は3階以上）とセットで覚える。","sourceNote":"問題集 学科III 法規「日影規制」要点","visual":{"kind":"shadow-regulation","title":"日影規制の測定面：低層は地盤面＋1.5m","caption":"敷地境界から5m・10mのライン上で、測定面（低層は平均地盤面から1.5m）に落ちる日影の時間を規制する。"}},{"id":"houki-10","subject":"法規","unit":"面積・建築面積","stars":1,"text":"建築面積の算定方法として、正しいものはどれか。","choices":["建築物の外壁又は柱の中心線で囲まれた部分の水平投影面積による","各階の床面積の合計による","屋根の水平投影面積による","敷地面積から空地面積を差し引いた面積による"],"answer":0,"explanation":"建築面積は外壁・柱の中心線で囲まれた部分の水平投影面積（令2条）。地盤面から1m以下にある地階の部分は算入しないなどの緩和がある。","sourceNote":"問題集 学科III 法規「面積の算定」要点","visual":{"kind":"building-area","title":"建築面積：真上から見た投影面積","caption":"外壁・柱の中心線で囲まれた部分を真上から見た面積。建ぺい率 ＝ 建築面積 ÷ 敷地面積。"}},{"id":"kouzou-01","subject":"構造","unit":"静定ばり","stars":1,"text":"長さ L の単純ばりの中央に集中荷重 P が作用するとき、最大曲げモーメントとして正しいものはどれか。","choices":["PL/2","PL/4","PL/8","PL"],"answer":1,"explanation":"単純ばり中央集中荷重では、反力は各 P/2、最大曲げモーメントは中央で PL/4。最大たわみは PL³/(48EI)。構造力学の最頻出セット。","sourceNote":"問題集 学科IV 構造「静定ばり」要点","visual":{"kind":"simple-beam-bmd","title":"単純ばり中央集中荷重：Mmax = PL/4","caption":"反力は両端とも P/2。曲げモーメント図は中央が頂点の三角形になり、最大値は P/2 × L/2 = PL/4。"}},{"id":"kouzou-02","subject":"構造","unit":"静定ばり","stars":2,"text":"長さ L の片持ちばりの自由端に集中荷重 P が作用するとき、自由端の最大たわみとして正しいものはどれか。","choices":["PL³/(48EI)","PL³/(8EI)","PL³/(3EI)","PL⁴/(8EI)"],"answer":2,"explanation":"片持ちばり先端集中荷重のたわみは PL³/(3EI)、固定端の最大曲げモーメントは PL。PL³/(48EI) は単純ばり中央集中荷重のたわみ。","sourceNote":"問題集 学科IV 構造「静定ばり」要点","visual":{"kind":"cantilever-deflection","title":"片持ちばり：先端たわみ PL³/(3EI)","caption":"固定端でモーメント最大（PL）、先端でたわみ最大（PL³/3EI）。単純ばりの PL³/(48EI) と並べて覚える。"}},{"id":"kouzou-03","subject":"構造","unit":"断面の性質","stars":1,"text":"幅 b、高さ h の長方形断面の断面係数 Z として、正しいものはどれか。","choices":["bh³/12","bh²/6","b²h/6","bh²/2"],"answer":1,"explanation":"断面二次モーメント I = bh³/12、断面係数 Z = I ÷ (h/2) = bh²/6。I と Z の混同が典型的なミス。","sourceNote":"問題集 学科IV 構造「断面の性質」要点","visual":{"kind":"section-modulus","title":"断面係数 Z = bh²/6 の成り立ち","caption":"断面二次モーメント I = bh³/12 を、図心から縁までの距離 h/2 で割ると Z = bh²/6。I と Z は「hの3乗か2乗か」で見分ける。"}},{"id":"kouzou-04","subject":"構造","unit":"座屈","stars":2,"text":"両端ピン支持の柱（長さ L）の有効座屈長さ（座屈長さ）として、正しいものはどれか。","choices":["0.5L","0.7L","L","2L"],"answer":2,"explanation":"座屈長さ係数は、両端ピン＝1.0、一端固定・他端ピン＝0.7、両端固定＝0.5、一端固定・他端自由＝2.0。オイラーの座屈荷重は座屈長さの2乗に反比例する。","sourceNote":"問題集 学科IV 構造「座屈」要点","visual":{"kind":"buckling","title":"座屈長さ：支持条件で 0.5L〜2L","caption":"両端ピン＝L、両端固定＝0.5L、一端固定・他端自由＝2L。座屈荷重は座屈長さの2乗に反比例するので、2Lだと 1/4 になる。"}},{"id":"kouzou-05","subject":"構造","unit":"荷重・外力","stars":1,"text":"一般の地域における積雪荷重の単位荷重として、建築基準法施行令上、正しいものはどれか。","choices":["積雪量1cmごとに10 N/m²以上","積雪量1cmごとに20 N/m²以上","積雪量1cmごとに30 N/m²以上（多雪区域以外）","積雪量1cmごとに50 N/m²以上"],"answer":1,"explanation":"積雪荷重の単位荷重は、垂直積雪量1cmごとに20 N/m²以上。多雪区域では30 N/m²以上（令86条）。","sourceNote":"問題集 学科IV 構造「荷重・外力」要点","visual":{"kind":"snow-load","title":"積雪荷重：1cmごとに20 N/m²以上","caption":"屋根に積もる雪の重さを、垂直積雪量（cm）× 単位荷重で計算する。多雪区域では30 N/m²以上。"}},{"id":"kouzou-06","subject":"構造","unit":"荷重・外力","stars":2,"text":"風圧力の計算に用いる速度圧 q の式として、正しいものはどれか。ただし、E は環境係数、V₀ は基準風速とする。","choices":["q = 0.6 E V₀","q = 0.6 E V₀²","q = E V₀²","q = 1.2 E V₀²"],"answer":1,"explanation":"速度圧 q = 0.6 E V₀²（N/m²）。風圧力は速度圧に風力係数を乗じて求める（令87条）。","sourceNote":"問題集 学科IV 構造「荷重・外力」要点","visual":{"kind":"wind-pressure","title":"速度圧 q = 0.6 E V₀²","caption":"風速の2乗に比例するのがポイント。基準風速 V₀ は地域ごとに定められ、E は地表面粗度等による環境係数。"}},{"id":"kouzou-07","subject":"構造","unit":"荷重・外力","stars":1,"text":"一次設計（許容応力度計算）における標準せん断力係数 C₀ の値として、正しいものはどれか。","choices":["0.1以上","0.2以上","0.3以上","1.0以上"],"answer":1,"explanation":"層せん断力係数 Ci の分布に用いる標準せん断力係数 C₀ は、一次設計では0.2以上。保有水平耐力計算では1.0以上とする点と区別する（令82条関係）。","sourceNote":"問題集 学科IV 構造「荷重・外力」要点","visual":{"kind":"seismic-coef","title":"標準せん断力係数 C₀：一次設計は0.2以上","caption":"建物重量の何割の水平力が働くかという係数。一次設計（許容応力度）では0.2以上、保有水平耐力の検討では1.0以上。"}},{"id":"kouzou-08","subject":"構造","unit":"荷重・外力","stars":1,"text":"建築基準法施行令における「住宅の居室」の床の構造計算用積載荷重として、正しいものはどれか。","choices":["1,800 N/m²","2,300 N/m²","2,900 N/m²","3,500 N/m²"],"answer":0,"explanation":"床の積載荷重（令85条）：住宅の居室 1,800、教室 2,300、事務室 2,900 N/m²。室の用途ごとの数値の並びが頻出。","sourceNote":"問題集 学科IV 構造「荷重・外力」要点","visual":{"kind":"live-load","title":"床の積載荷重：室の用途で決まる","caption":"住宅の居室1,800 ＜ 教室2,300 ＜ 事務室2,900 N/m²。人や家具が多い室ほど大きくなる並びで覚える。"}},{"id":"kouzou-09","subject":"構造","unit":"力と釣合い","stars":1,"text":"1点に作用しない3つの力が釣り合っているとき、それらの力の作用線について、正しいものはどれか。","choices":["互いに平行でなければならない","一点で交わらなければならない","互いに直角に交わらなければならない","大きさがすべて等しくなければならない"],"answer":1,"explanation":"3力の釣合いでは、合力がゼロであることに加え、モーメントの釣合いから3力の作用線は一点で交わる（3力の交点の定理）。","sourceNote":"問題集 学科IV 構造「力と釣合い」要点","visual":{"kind":"three-forces","title":"3力の釣合い：作用線は一点で交わる","caption":"合力がゼロでも、3力の作用線が一点で交わらないとモーメントが残って回ってしまう。だから交点が釣合いの条件になる。"}},{"id":"kouzou-10","subject":"構造","unit":"力と釣合い・不静定次数","stars":3,"text":"平面構造物として考えた場合、両端固定ばりの不静定次数として、正しいものはどれか。","choices":["静定（0次）","1次不静定","2次不静定","3次不静定"],"answer":3,"explanation":"両端固定ばりの反力は各端3つ（水平・鉛直・モーメント）で計6つ。平面の釣合い式は3つなので、不静定次数は 6 − 3 = 3次。問題集の解説編でも判別式で扱われる基本形。","sourceNote":"問題集 学科IV 構造「力と釣合い」要点","visual":{"kind":"indeterminate","title":"不静定次数：反力6 − 釣合い式3 ＝ 3次","caption":"両端固定ばりは各端に水平・鉛直・モーメントの3反力、合計6。平面の釣合い式は3つなので、差の3が不静定次数。"}},{"id":"sekou-01","subject":"施工","unit":"仮設工事","stars":1,"text":"工事現場の周囲に設ける仮囲いの高さとして、一般に必要とされる地盤面からの高さはどれか。","choices":["1.2m以上","1.5m以上","1.8m以上","2.4m以上"],"answer":2,"explanation":"工事現場の仮囲いは高さ1.8m以上とするのが標準（建設工事公衆災害防止対策要綱等）。出入口には施錠や見張りの配慮も必要。","sourceNote":"問題集 学科V 施工「仮設工事」要点","visual":{"kind":"fence-height","title":"仮囲いの高さ：1.8m以上（人と比べる）","caption":"人の身長（約170cm）より少し高い1.8mが目安。工事現場の周囲に設けて、公衆の安全と防犯を確保する。"}},{"id":"sekou-02","subject":"施工","unit":"土工事・地盤調査","stars":1,"text":"標準貫入試験（N値の測定）の方法として、正しいものはどれか。","choices":["63.5kgのハンマーを76cmの高さから落下させ、サンプラーを30cm貫入させるのに要する打撃回数を測る","50kgのハンマーを50cmの高さから落下させ、コーンを10cm貫入させる回数を測る","100kgの重りを静かに載荷し、沈下量を測る","ボーリング孔に水を注ぎ、透水量を測る"],"answer":0,"explanation":"標準貫入試験は質量63.5kgのハンマーを76cm落下させ、30cm貫入に要する打撃回数がN値。地盤の硬軟や支持層の判定に使う最頻出の調査法。","sourceNote":"問題集 学科V 施工「土工事」要点","visual":{"kind":"spt","title":"標準貫入試験（N値）：63.5kgを76cm落下","caption":"ハンマーを76cmの高さから落とし、サンプラーを30cm貫入させる打撃回数がN値。回数が多いほど地盤は硬い。"}},{"id":"sekou-03","subject":"施工","unit":"土工事","stars":2,"text":"「ボイリング」現象の説明として、最も適当なものはどれか。","choices":["軟弱な粘性土地盤で掘削底面が盛り上がる現象","砂質地盤で地下水位が高い場合、掘削底面に上向きの浸透流が生じ、砂が湧き上がる現象","山留め壁が側圧で大きく変形する現象","コンクリート打設時に材料が分離する現象"],"answer":1,"explanation":"ボイリングは砂質地盤＋高い地下水位で起こる底面の破壊現象。粘性土の盤ぶくれはヒービング。両者の地盤条件の違いが頻出。","sourceNote":"問題集 学科V 施工「土工事」要点","visual":{"kind":"boiling","title":"ボイリング（砂質土）とヒービング（粘性土）","caption":"ボイリングは地下水の上向きの流れで砂が湧き上がる現象。粘性土で底面が盛り上がるのはヒービングで、地盤の種類が違う。"}},{"id":"sekou-04","subject":"施工","unit":"コンクリート工事","stars":1,"text":"コンクリートの水セメント比と圧縮強度の関係として、最も適当なものはどれか。","choices":["水セメント比が大きいほど圧縮強度は大きくなる","水セメント比が小さいほど圧縮強度は大きくなる傾向にある","圧縮強度は水セメント比とは無関係である","圧縮強度は単位水量のみによって決まる"],"answer":1,"explanation":"水セメント比が小さいほど組織が緻密になり、圧縮強度・耐久性が高まる。ただし小さすぎると施工性（ワーカビリティー）が低下するため、単位水量とのバランスが重要。","sourceNote":"問題集 学科V 施工「コンクリート工事」要点","visual":{"kind":"wc-ratio","title":"水セメント比と強度：小さいほど強い","caption":"水が多いほど硬化後の空隙が増えて弱くなる。ただし小さすぎると打設しにくくなるため、施工性とのバランスが必要。"}},{"id":"sekou-05","subject":"施工","unit":"コンクリート工事","stars":1,"text":"普通コンクリートのスランプの上限として、特記がない場合に一般に用いられる値（JASS 5）はどれか。","choices":["15cm以下","18cm以下","21cm以下","25cm以下"],"answer":1,"explanation":"JASS 5では、普通コンクリートのスランプは特記がない場合18cm以下を標準とする。スランプが大きすぎると材料分離や強度低下の原因になる。","sourceNote":"問題集 学科V 施工「コンクリート工事」要点","visual":{"kind":"slump","title":"スランプ試験：コーンを引き抜いて下がりを測る","caption":"スランプコーンに詰めたコンクリートが、引き抜いた後にどれだけ下がったかがスランプ値。普通コンクリートは18cm以下が標準。"}},{"id":"sekou-06","subject":"施工","unit":"コンクリート工事","stars":2,"text":"普通ポルトランドセメントを用いたコンクリートの湿潤養生期間として、JASS 5で標準とされる日数はどれか。","choices":["3日以上","5日以上","7日以上","14日以上"],"answer":1,"explanation":"湿潤養生期間の標準は、普通ポルトランドセメントで5日以上、早強ポルトランドセメントで3日以上。打設後の初期養生は強度発現とひび割れ防止に直結する。","sourceNote":"問題集 学科V 施工「コンクリート工事」要点","visual":{"kind":"curing","title":"湿潤養生：普通セメントで5日以上","caption":"打設直後に乾燥すると強度が出ず、ひび割れの原因になる。散水やシートで湿潤状態を保つ期間は、早強セメントで3日以上、普通で5日以上。"}},{"id":"sekou-07","subject":"施工","unit":"コンクリート工事","stars":3,"text":"コンクリートの打ち重ね時間間隔の限度として、外気温が25℃を超える場合の値（JASS 5）はどれか。","choices":["90分以内","120分以内","150分以内","180分以内"],"answer":1,"explanation":"打ち重ね時間間隔は、外気温25℃以下の場合は150分以内、25℃を超える場合は120分以内。コールドジョイントの防止が目的で、夏期ほど短くなる。","sourceNote":"問題集 学科V 施工「コンクリート工事」要点","visual":{"kind":"cold-joint","title":"打ち重ね限度：25℃超で120分、以下で150分","caption":"先に打ったコンクリートが固まり始める前に重ねるのが原則。気温が高いほど固まるのが早いので、限度は短くなる。超えるとコールドジョイントになる。"}},{"id":"sekou-08","subject":"施工","unit":"コンクリート工事・型枠","stars":2,"text":"基礎・柱・壁等の型枠（せき板）を取り外すことができる条件として、正しいものはどれか。","choices":["コンクリートの圧縮強度が2.5 N/mm²以上","コンクリートの圧縮強度が5 N/mm²以上","コンクリートの圧縮強度が10 N/mm²以上","設計基準強度に達した後でなければ取り外せない"],"answer":1,"explanation":"せき板（側型枠）は、コンクリートの圧縮強度が5 N/mm²以上に達すれば取り外し可能。支柱（スラブ・梁下）は設計基準強度等、より厳しい条件が必要な点と区別する。","sourceNote":"問題集 学科V 施工「型枠工事」要点","visual":{"kind":"formwork-strength","title":"せき板の取り外し：5 N/mm²以上","caption":"側面の型枠（せき板）は自重を支えないので5 N/mm²で外せる。スラブや梁の下の支柱は、もっと大きな強度が必要で条件が厳しい。"}},{"id":"sekou-09","subject":"施工","unit":"土工事・杭工事","stars":2,"text":"場所打ちコンクリート杭のアースドリル工法の説明として、最も適当なものはどれか。","choices":["鋼管杭をハンマーで地盤に打ち込む工法","ドリリングバケットで掘削し、安定液で孔壁を保護しながら鉄筋かごを建て込み、コンクリートを打設する工法","ケーシングを回転圧入しながら内部の土を排出する既製杭の埋込み工法","セメントミルクを注入して既製杭を沈設する工法"],"answer":1,"explanation":"アースドリル工法は場所打ち杭の代表工法。安定液（ベントナイト等）で孔壁の崩壊を防ぎながら掘削し、トレミー管でコンクリートを打設する。","sourceNote":"問題集 学科V 施工「杭工事」要点","visual":{"kind":"earth-drill","title":"アースドリル工法の手順","caption":"安定液で孔壁を守りながらバケットで掘削 → 鉄筋かごを建て込み → トレミー管でコンクリートを打設、の順に進む場所打ち杭。"}},{"id":"sekou-10","subject":"施工","unit":"鉄筋工事","stars":1,"text":"鉄筋のかぶり厚さを確保する目的として、最も適当なものはどれか。","choices":["コンクリートの打設速度を上げるため","型枠の転用回数を増やすため","鉄筋の腐食を防ぎ、付着力と耐火性を確保するため","コンクリートの単位水量を減らすため"],"answer":2,"explanation":"かぶり厚さは中性化や塩害から鉄筋を守り、付着・耐火性能を確保するために必要。土に接する部分や環境の厳しい部位ほど大きく取る。","sourceNote":"問題集 学科V 施工「鉄筋工事」要点","visual":{"kind":"cover-thickness","title":"かぶり厚さ：鉄筋を守るコンクリートの厚み","caption":"鉄筋の表面からコンクリート表面までの最短距離。中性化や塩分から鉄筋を守り、付着と耐火性を確保する。土に接する部分ほど大きく取る。"}}];
+const QMAP = {};
+QUESTIONS.forEach(q => { QMAP[q.id] = q; });
+const SUBJECTS = ["計画", "環境・設備", "法規", "構造", "施工"];
+const SUBJECT_COLORS = {"計画":"#4aa8ff","環境・設備":"#3ddc97","法規":"#b48cff","構造":"#ff6b4a","施工":"#f5b83d","総合":"#a7b0c4"};
+const START_DATE = "2026-11-28";
+const EXAM_DATE = "2027-07-25";
+const TOTAL_WEEKS = 34;
+const INTERVALS = [1, 3, 7, 14, 30];
+const WEEKLY_NEW_TARGET = 100;
+const POMO_XP = 5;
+const POMO_FOCUS_SEC = 25 * 60, POMO_BREAK_SEC = 5 * 60, POMO_LONG_BREAK_SEC = 15 * 60, POMO_SETS = 4;
+const LEVEL_TITLES = ["建築見習い","図面読みの卵","墨出し職人","設計アシスタント","若手現場監督","意匠プランナー","法規・構造の使い手","学科マスター候補","合格圏内ランナー","一級建築士（学科）目前"];
+const WEEKDAY_JA = ["日","月","火","水","木","金","土"];
+const MODE_LABELS = {quest:"今日のおすすめ分", review:"忘却曲線の復習", mist:"ミスノート特訓", mini:"ミニテスト（10問）", mock:"本番形式モック", subject:"科目別演習"};
+const PHASE_NAMES = {1:"基礎固め", 2:"過去問2周目＋弱点つぶし", 3:"模試フェーズ", 4:"直前仕上げ"};
+const PHASE1_FOCUS = ["法規：総則・定義と建築手続／構造：力と釣合い","法規：用途地域と面積の算定／環境：SI単位と日照・日射","法規：容積率・建ぺい率／施工：仮設工事と地盤調査","法規：高さ制限（斜線制限）／計画：都市計画の用語","法規：防火・準防火地域／構造：静定ばり・ラーメン","環境：採光・照明／計画：住宅計画の基本","構造：断面の性質と座屈／施工：土工事","法規：避難・排煙の規定／環境：換気と室内気候","計画：建築作品（近代建築）／構造：荷重・外力","環境：熱・結露／施工：コンクリート工事の基本","法規：日影規制と天空率／計画：建築作品（日本の建築）","構造：トラスと振動の基礎／環境：音響","施工：鉄筋・型枠工事／法規：建築士法・関係法令","計画：各種建築（学校・図書館等）／環境：空調設備の基礎","構造：各種構造（鉄骨・RC）の要点／施工：防水・仕上げの基礎","フェーズ1総復習：5科目の基礎を横断チェック"];
+const PHASE2_FOCUS = ["法規・構造の★2〜3問題を集中攻略","間違えた問題の2周目：計画・環境編","間違えた問題の2周目：法規編（面積・高さ制限）","間違えた問題の2周目：構造編（力学計算）","間違えた問題の2周目：施工編（数値問題）","弱点単元のテキスト読み直し＋類題演習","法規・構造の出題比率を厚くした混合演習","★3（正答率が低い）問題の集中演習","ミスノート全件の解き直し","フェーズ2総復習：科目別足切りラインの自己診断"];
+const PHASE3_FOCUS = ["模試1回目：125問・本番形式＋科目別足切りチェック","模試の解き直しと時間配分の見直し","模試2回目：苦手科目の時間配分を改善","模試の解き直し：法規・構造の計算問題を重点","模試3回目：本番と同じ時刻・休憩で実施","模試の総解き直しと最終弱点リスト作成"];
+const PHASE4_FOCUS = ["新規は停止：忘却曲線の復習とミスノートのみ","最終週：ミスノート総仕上げと数値・用語の最終確認"];
+
+/* ================= 日付ユーティリティ（JST・YYYY-MM-DD） ================= */
+function jstToday(){ return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Tokyo" }); }
+function addDays(ds, n){ const d = new Date(ds + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function diffDays(a, b){ return Math.round((new Date(b + "T00:00:00Z") - new Date(a + "T00:00:00Z")) / 86400000); }
+function weekdayOf(ds){ return new Date(ds + "T00:00:00Z").getUTCDay(); }
+function mondayOfWeek(ds){ return addDays(ds, -((weekdayOf(ds) + 6) % 7)); }
+function fmtMD(ds){ const p = ds.split("-"); return Number(p[1]) + "/" + Number(p[2]); }
+function weekdayJa(ds){ return WEEKDAY_JA[weekdayOf(ds)]; }
+function fmtDuration(sec){ sec = Math.floor(sec); const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60); if (h > 0) return h + "時間" + m + "分"; if (m > 0) return m + "分"; return sec + "秒"; }
+function fmtClock(sec){ const p = n => String(n).padStart(2, "0"); return p(Math.floor(sec / 3600)) + ":" + p(Math.floor((sec % 3600) / 60)) + ":" + p(sec % 60); }
+function fmtMS(sec){ const p = n => String(n).padStart(2, "0"); return p(Math.floor(sec / 60)) + ":" + p(sec % 60); }
+function starsLabel(n){ return "★".repeat(n) + "☆".repeat(3 - n); }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function shuffle(a){ const r = a.slice(); for (let i = r.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); const t = r[i]; r[i] = r[j]; r[j] = t; } return r; }
+
+/* ================= スケジュール ================= */
+function phaseOfWeek(w){ return w <= 16 ? 1 : w <= 26 ? 2 : w <= 32 ? 3 : 4; }
+function currentWeek(today){ const d = diffDays(START_DATE, today); if (d < 0) return 1; return Math.min(Math.max(Math.floor(d / 7) + 1, 1), TOTAL_WEEKS); }
+function buildSchedule(){ const out = []; for (let w = 1; w <= TOTAL_WEEKS; w++){ const ph = phaseOfWeek(w); const focus = ph === 1 ? PHASE1_FOCUS[w - 1] : ph === 2 ? PHASE2_FOCUS[w - 17] : ph === 3 ? PHASE3_FOCUS[w - 27] : PHASE4_FOCUS[w - 33]; out.push({ week: w, phase: ph, phaseName: PHASE_NAMES[ph], start: addDays(START_DATE, (w - 1) * 7), end: addDays(START_DATE, (w - 1) * 7 + 6), focus: focus || "" }); } return out; }
+function weekdaySubjects(wd, phase){ if (phase === 4) return []; switch (wd){ case 1: return ["法規"]; case 2: return ["構造"]; case 3: return ["環境・設備"]; case 4: return ["法規"]; case 5: return ["施工"]; case 6: return ["計画"]; default: return []; } }
+function levelFromXp(xp){ let level = 1, need = 100, rest = xp; while (rest >= need && level < 50){ rest -= need; level += 1; need += 50; } return { level, title: LEVEL_TITLES[Math.min(level - 1, LEVEL_TITLES.length - 1)], xpIntoLevel: rest, xpForNext: need }; }
+
+/* ================= 保存（この端末のブラウザ内・localStorage） ================= */
+const LS_KEY = "kenchikushi-benkyo-public-v1";
+let DB = loadDB();
+function loadDB(){
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw){ const d = JSON.parse(raw); if (d && d.progress && Array.isArray(d.attempts) && Array.isArray(d.sessions) && Array.isArray(d.pomodoros)) return d; }
+  } catch (e) { /* fall through */ }
+  return { progress: {}, attempts: [], sessions: [], pomodoros: [] };
+}
+let noticeMsg = null;
+function saveDB(){ try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch (e) { noticeMsg = "保存に失敗しました（ブラウザの保存容量を確認してください）"; } }
+
+/* ================= 集計 ================= */
+function totalXp(){ return DB.attempts.reduce((s, a) => s + a.xp, 0) + DB.pomodoros.length * POMO_XP; }
+function computeStreak(today){
+  const days = new Set(); DB.attempts.forEach(a => days.add(a.answeredOn)); DB.sessions.forEach(s => days.add(s.studiedOn));
+  let streak = 0, cursor = today; if (!days.has(cursor)) cursor = addDays(cursor, -1);
+  while (days.has(cursor)){ streak += 1; cursor = addDays(cursor, -1); } return streak;
+}
+function subjectStats(){
+  return SUBJECTS.map(subject => {
+    const bank = QUESTIONS.filter(q => q.subject === subject);
+    const ids = new Set(bank.map(q => q.id));
+    const answeredUnique = Object.keys(DB.progress).filter(id => ids.has(id) && DB.progress[id].attempts > 0).length;
+    const sub = DB.attempts.filter(a => a.subject === subject);
+    const correct = sub.filter(a => a.correct === 1).length;
+    const seconds = DB.sessions.filter(s => s.subject === subject).reduce((sum, s) => sum + s.seconds, 0);
+    return { subject, bankTotal: bank.length, answeredUnique, attempts: sub.length, correct, accuracy: sub.length ? correct / sub.length : 0, coverage: bank.length ? answeredUnique / bank.length : 0, studySeconds: seconds };
+  });
+}
+function firstAttemptDates(){ const m = {}; DB.attempts.forEach(a => { if (!(a.questionId in m)) m[a.questionId] = a.answeredOn; }); return m; }
+function getHome(){
+  const today = jstToday();
+  const week = currentWeek(today), phase = phaseOfWeek(week);
+  const plan = buildSchedule()[week - 1];
+  const xp = totalXp(), lvl = levelFromXp(xp), stats = subjectStats();
+  let weakest = "構造", weakestAcc = Infinity;
+  stats.forEach(s => { if (s.attempts >= 3 && s.accuracy < weakestAcc){ weakestAcc = s.accuracy; weakest = s.subject; } });
+  const wd = weekdayOf(today);
+  let todaySubjects = weekdaySubjects(wd, phase), todayLabel = "";
+  if (phase === 4) todayLabel = "直前仕上げ：新規は止めて復習とミスノートのみ";
+  else if (wd === 0){ todayLabel = "日曜：その週の復習＋ミニテストの日"; todaySubjects = SUBJECTS.slice(); }
+  else if (wd === 6){ todayLabel = "土曜：計画＋弱点科目（" + weakest + "）の日"; todaySubjects = Array.from(new Set(todaySubjects.concat([weakest]))); }
+  else todayLabel = todaySubjects.join("・") + "の日";
+  if (phase === 3 && wd !== 0) todayLabel = "模試フェーズ：週1回の本番形式模試を軸に、平日は解き直しと弱点演習";
+  const reviewDue = Object.values(DB.progress).filter(p => p.due && p.due <= today).length;
+  const mistCount = Object.values(DB.progress).filter(p => p.attempts > 0 && p.last === 0).length;
+  const first = firstAttemptDates();
+  const weekStart = mondayOfWeek(today), weekEnd = addDays(weekStart, 6);
+  let weekNewDone = 0, todayNewDone = 0;
+  Object.values(first).forEach(d => { if (d >= weekStart && d <= weekEnd) weekNewDone += 1; if (d === today) todayNewDone += 1; });
+  const unseenTotal = QUESTIONS.filter(q => !(q.id in DB.progress)).length;
+  const weekNewTarget = phase === 4 ? 0 : Math.min(WEEKLY_NEW_TARGET, weekNewDone + unseenTotal);
+  const todayRecommended = phase === 4 ? 0 : (wd === 0 || wd === 6 ? 25 : 10);
+  return {
+    today, daysLeft: Math.max(diffDays(today, EXAM_DATE), 0), week, phase, phaseName: plan ? plan.phaseName : "", weekFocus: plan ? plan.focus : "",
+    todayLabel, weekStart, weekEnd, weekNewTarget, weekNewDone, weekRemaining: Math.max(weekNewTarget - weekNewDone, 0),
+    weekDaysLeft: Math.max(diffDays(today, weekEnd) + 1, 0), weekAchieved: weekNewTarget > 0 && weekNewDone >= weekNewTarget,
+    todayRecommended, todayNewDone, reviewDue, mistCount, totalXp: xp, level: lvl.level, levelTitle: lvl.title,
+    xpIntoLevel: lvl.xpIntoLevel, xpForNext: lvl.xpForNext, streak: computeStreak(today),
+    totalStudySeconds: DB.sessions.reduce((s, x) => s + x.seconds, 0),
+    todayStudySeconds: DB.sessions.filter(s => s.studiedOn === today).reduce((s, x) => s + x.seconds, 0),
+    pomodoroToday: DB.pomodoros.filter(p => p.completedOn === today).length, pomodoroTotal: DB.pomodoros.length, subjects: stats
+  };
+}
+function getStats(){
+  const today = jstToday(), h = getHome();
+  const monday = mondayOfWeek(today);
+  const weekStudySeconds = DB.sessions.filter(s => s.studiedOn >= monday && s.studiedOn <= today).reduce((s, x) => s + x.seconds, 0);
+  const last7Days = [];
+  for (let i = 0; i < 7; i++){
+    const date = addDays(today, i - 6);
+    const da = DB.attempts.filter(a => a.answeredOn === date);
+    const sec = DB.sessions.filter(s => s.studiedOn === date).reduce((s, x) => s + x.seconds, 0);
+    last7Days.push({ date, attempts: da.length, correct: da.filter(a => a.correct === 1).length, studyMinutes: Math.round(sec / 60) });
+  }
+  const firstDates = Object.values(firstAttemptDates());
+  const curMon = mondayOfWeek(today), weeklyProgress = [];
+  for (let ws = mondayOfWeek(START_DATE); ws <= curMon; ws = addDays(ws, 7)){
+    const we = addDays(ws, 6);
+    const newDone = firstDates.filter(d => d >= ws && d <= we).length;
+    const target = phaseOfWeek(currentWeek(ws)) === 4 ? 0 : WEEKLY_NEW_TARGET;
+    weeklyProgress.push({ weekStart: ws, weekEnd: we, newDone, target, achieved: target > 0 && newDone >= target, isCurrent: ws === curMon });
+  }
+  weeklyProgress.reverse();
+  return { totalXp: h.totalXp, level: h.level, levelTitle: h.levelTitle, streak: h.streak, totalStudySeconds: h.totalStudySeconds,
+    todayStudySeconds: h.todayStudySeconds, weekStudySeconds, totalAttempts: DB.attempts.length,
+    totalCorrect: DB.attempts.filter(a => a.correct === 1).length, pomodoroToday: h.pomodoroToday, pomodoroTotal: h.pomodoroTotal,
+    subjects: h.subjects, weeklyProgress, last7Days };
+}
+
+/* ================= 出題・採点 ================= */
+function pickSession(mode, subject){
+  const today = jstToday(), prog = DB.progress;
+  const has = id => Object.prototype.hasOwnProperty.call(prog, id);
+  if (mode === "review"){
+    return Object.keys(prog).filter(id => prog[id].due && prog[id].due <= today)
+      .sort((a, b) => (prog[a].due || "").localeCompare(prog[b].due || "")).slice(0, 20).map(id => QMAP[id]).filter(Boolean);
+  }
+  if (mode === "mist"){
+    const mists = Object.keys(prog).filter(id => prog[id].attempts > 0 && prog[id].last === 0)
+      .sort((a, b) => (prog[b].updated || 0) - (prog[a].updated || 0));
+    return shuffle(mists.map(id => QMAP[id]).filter(Boolean)).slice(0, 10);
+  }
+  if (mode === "mini") return shuffle(QUESTIONS).slice(0, 10);
+  if (mode === "mock") return shuffle(QUESTIONS);
+  if (mode === "subject"){
+    const pool = QUESTIONS.filter(q => q.subject === subject);
+    const unseen = shuffle(pool.filter(q => !has(q.id)));
+    const seen = pool.filter(q => has(q.id)).sort((a, b) => (prog[a.id].stage || 0) - (prog[b.id].stage || 0));
+    return unseen.concat(seen).slice(0, 5);
+  }
+  const week = currentWeek(today), phase = phaseOfWeek(week), wd = weekdayOf(today);
+  let subjects = weekdaySubjects(wd, phase);
+  if (wd === 0 || phase === 4 || subjects.length === 0) subjects = SUBJECTS.slice();
+  const unseenToday = shuffle(QUESTIONS.filter(q => !has(q.id) && subjects.indexOf(q.subject) >= 0));
+  const unseenRest = shuffle(QUESTIONS.filter(q => !has(q.id) && subjects.indexOf(q.subject) < 0));
+  const seenSorted = QUESTIONS.filter(q => has(q.id)).sort((a, b) => (prog[a.id].stage || 0) - (prog[b.id].stage || 0));
+  return unseenToday.concat(unseenRest, seenSorted).slice(0, 5);
+}
+function answerQuestion(qid, choiceIndex, combo){
+  const q = QMAP[qid], today = jstToday();
+  const isCorrect = choiceIndex === q.answer;
+  const xpEarned = isCorrect ? 10 + Math.min(Math.max(combo - 1, 0), 5) * 2 : 2;
+  const ex = DB.progress[qid] || { stage: 0, due: null, attempts: 0, correct: 0, last: 0, updated: 0 };
+  let stage = ex.stage || 0, due = null, graduated = false;
+  if (isCorrect){
+    stage += 1;
+    if (stage > INTERVALS.length){ graduated = true; due = null; stage = INTERVALS.length; }
+    else due = addDays(today, INTERVALS[stage - 1]);
+  } else { stage = 0; due = addDays(today, 1); }
+  DB.progress[qid] = { stage, due, attempts: ex.attempts + 1, correct: ex.correct + (isCorrect ? 1 : 0), last: isCorrect ? 1 : 0, updated: Date.now() };
+  DB.attempts.push({ questionId: qid, subject: q.subject, correct: isCorrect ? 1 : 0, xp: xpEarned, answeredOn: today });
+  saveDB();
+  return { correct: isCorrect, correctIndex: q.answer, explanation: q.explanation, sourceNote: q.sourceNote, visual: q.visual, xpEarned, nextDueDate: due, graduated };
+}
+function logStudy(subject, seconds){ DB.sessions.push({ subject, seconds, studiedOn: jstToday() }); saveDB(); }
+function logPomodoro(subject){ DB.pomodoros.push({ subject, minutes: 25, completedOn: jstToday() }); DB.sessions.push({ subject, seconds: 1500, studiedOn: jstToday() }); saveDB(); }
+</script>
+<script>
+"use strict";
+/* ================= 画面状態 ================= */
+let tab = "home";               /* home | solve | focus | records | schedule | mist */
+let session = null;             /* {mode, questions, index, selected, result, combo, bestCombo, correctCount, xpEarned, finished} */
+let resetArmed = false;
+
+/* 勉強タイマー */
+const timer = { subject: "法規", start: null, accum: 0 };
+function timerSeconds(){ return timer.accum + (timer.start !== null ? Math.floor((Date.now() - timer.start) / 1000) : 0); }
+
+/* ポモドーロ */
+const pomo = { subject: "法規", phase: "focus", cycle: 0, start: null, accum: 0, banner: null, interruptOpen: false };
+function pomoPhaseSeconds(ph){ return ph === "focus" ? POMO_FOCUS_SEC : ph === "break" ? POMO_BREAK_SEC : POMO_LONG_BREAK_SEC; }
+function pomoElapsed(){ return pomo.accum + (pomo.start !== null ? Math.floor((Date.now() - pomo.start) / 1000) : 0); }
+function pomoRemaining(){ return Math.max(pomoPhaseSeconds(pomo.phase) - pomoElapsed(), 0); }
+function pomoResetTo(phase, cycle){ pomo.start = null; pomo.accum = 0; pomo.phase = phase; pomo.cycle = cycle; pomo.interruptOpen = false; }
+function pomoPhaseEnd(){
+  pomo.start = null; pomo.accum = 0; pomo.interruptOpen = false;
+  if (pomo.phase === "focus"){
+    logPomodoro(pomo.subject);
+    if (pomo.cycle + 1 >= POMO_SETS){
+      pomo.cycle = 0; pomo.phase = "longBreak";
+      pomo.banner = "🎉 集中25分 完了！" + POMO_SETS + "セット達成で長い休憩（15分）です。" + pomo.subject + "の勉強時間に25分と +" + POMO_XP + " XP を記録しました";
+    } else {
+      pomo.cycle += 1; pomo.phase = "break";
+      pomo.banner = "🍅 集中25分 完了！" + pomo.subject + "の勉強時間に25分と +" + POMO_XP + " XP を記録しました。休憩（5分）を始めましょう";
+    }
+  } else {
+    const wasLong = pomo.phase === "longBreak";
+    pomo.phase = "focus";
+    pomo.banner = wasLong ? "☕ 長い休憩が終わりました。新しいサイクルの集中25分を始めましょう" : "☕ 休憩が終わりました。次の集中25分を始めましょう";
+  }
+  if (tab === "focus" && !session) render();
+}
+
+/* ================= 汎用 ================= */
+const app = document.getElementById("app");
+const tabbar = document.getElementById("tabbar");
+const tabbarInner = document.getElementById("tabbar-inner");
+function setNotice(msg){ noticeMsg = msg; render(); }
+function noticeHtml(){
+  if (!noticeMsg) return "";
+  return '<div class="notice" role="status"><span>' + esc(noticeMsg) + '</span><button type="button" aria-label="通知を閉じる" onclick="closeNotice()">✕</button></div>';
+}
+function closeNotice(){ noticeMsg = null; render(); }
+function subjectPills(current, fn){
+  return SUBJECTS.concat(["総合"]).map(s =>
+    '<button type="button" class="pillbtn" aria-pressed="' + (current === s) + '" onclick="' + fn + '(\'' + s + '\')" ' +
+    (current === s ? 'style="background:' + SUBJECT_COLORS[s] + ';color:#10182b"' : "") + ">" + s + "</button>").join("");
+}
+function mountVisuals(scope){
+  if (!window.renderVisualDiagram) return;
+  scope.querySelectorAll(".viz[data-viz]").forEach(el => {
+    try { window.renderVisualDiagram(el, JSON.parse(el.getAttribute("data-viz"))); } catch (e) { /* 図解なしで続行 */ }
+  });
+}
+function vizHtml(visual){
+  if (!visual) return "";
+  return '<div class="viz" data-viz="' + esc(JSON.stringify(visual)) + '"></div>';
+}
+
+/* ================= ナビ ================= */
+const TABS = [
+  { key: "home", label: "ホーム", icon: "🏠" },
+  { key: "solve", label: "解く", icon: "⚔️" },
+  { key: "focus", label: "集中", icon: "🍅" },
+  { key: "records", label: "記録", icon: "📊" },
+  { key: "schedule", label: "計画", icon: "🗓️" }
+];
+function renderTabbar(){
+  tabbar.style.display = session ? "none" : "";
+  tabbarInner.innerHTML = TABS.map(t =>
+    '<button type="button" aria-label="' + t.label + '"' + (tab === t.key || (t.key === "home" && tab === "mist") ? ' class="on" aria-current="page"' : "") +
+    ' onclick="goTab(\'' + t.key + '\')"><span class="ic" aria-hidden="true">' + t.icon + '</span>' + t.label + "</button>").join("");
+}
+function goTab(t){ tab = t; resetArmed = false; window.scrollTo(0, 0); render(); }
+
+/* ================= ホーム ================= */
+function homeHtml(){
+  const d = getHome();
+  const weekDone = Math.min(d.weekNewDone, d.weekNewTarget);
+  const weekPct = d.weekNewTarget > 0 ? Math.round(weekDone / d.weekNewTarget * 100) : 100;
+  const todayPct = d.todayRecommended > 0 ? Math.min(100, Math.round(d.todayNewDone / d.todayRecommended * 100)) : 100;
+  const xpPct = Math.min(100, Math.round(d.xpIntoLevel / d.xpForNext * 100));
+  let h = '<div style="padding-top:16px">';
+  /* 公開版の注記 */
+  h += '<div class="card2" style="margin-bottom:16px"><p class="sm2" style="margin:0">📱 <strong>公開版</strong>：記録はこの端末のブラウザ内に保存されます（Muse内アプリ版とは別の記録です）。ブラウザのデータを消すと記録も消えるので、大事な記録は「記録」タブから書き出してください。</p></div>';
+  /* カウントダウン＋レベル */
+  h += '<section aria-label="試験カウントダウンとレベル"><div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px">' +
+    '<div style="min-width:0"><p class="sm2 xl dim" style="margin:0">学科試験 ' + fmtMD(EXAM_DATE) + '（日）まで</p>' +
+    '<p class="fd xl" style="margin:0;font-size:44px;line-height:1.15;white-space:nowrap">あと<span style="color:var(--accent)">' + d.daysLeft + '</span>日</p></div>' +
+    '<div style="flex-shrink:0;text-align:right"><p class="fd xl" style="margin:0;font-size:18px">Lv.' + d.level + ' <span class="sm2" style="color:var(--accent)">' + esc(d.levelTitle) + '</span></p>' +
+    '<p class="sm2 dim" style="margin:0;white-space:nowrap">🔥 ' + d.streak + '日連続</p>' +
+    '<p class="sm2 dim" style="margin:0;white-space:nowrap">累計 ' + fmtDuration(d.totalStudySeconds) + '</p>' +
+    '<p class="sm2 dim" style="margin:0;white-space:nowrap">🍅 今日' + d.pomodoroToday + ' ／ 累計' + d.pomodoroTotal + '</p></div></div>' +
+    '<div class="bar" style="margin-top:12px;height:12px" role="progressbar" aria-label="次のレベルまでのXP" aria-valuenow="' + xpPct + '" aria-valuemin="0" aria-valuemax="100"><div style="width:' + xpPct + '%;background:var(--accent)"></div></div>' +
+    '<p class="small dim" style="margin:4px 0 0">XP ' + d.xpIntoLevel + ' / ' + d.xpForNext + '（総XP ' + d.totalXp + '）</p></section>';
+  /* 今週のノルマ */
+  h += '<section aria-label="今週のノルマと今日のおすすめ分" class="card" style="margin-top:20px;border:2px solid var(--accent)">' +
+    '<div style="display:flex;align-items:center;justify-content:space-between"><h2 class="fd xl" style="font-size:20px">今週のノルマ</h2>' +
+    '<span class="chip">第' + d.week + '週 ／ ' + esc(d.phaseName) + '</span></div>' +
+    '<p class="sm2 dim" style="margin:4px 0 0">今週の範囲：' + esc(d.weekFocus) + '</p>' +
+    '<p class="fd xl" style="margin:12px 0 0;text-align:center;font-size:36px">' + weekDone + '<span style="font-size:18px" class="dim"> / ' + d.weekNewTarget + '問</span></p>' +
+    '<div class="bar" style="margin-top:8px;height:16px" role="progressbar" aria-label="今週のノルマ進捗" aria-valuenow="' + weekPct + '" aria-valuemin="0" aria-valuemax="100"><div style="width:' + weekPct + '%;background:var(--mint)"></div></div>';
+  if (d.weekNewTarget > 0){
+    h += d.weekAchieved
+      ? '<p class="sm2 xl" style="margin:8px 0 0;text-align:center;color:var(--mint)">🎉 今週のノルマ達成！（新規' + d.weekNewTarget + '問クリア）</p>'
+      : '<p class="sm2 xl" style="margin:8px 0 0;text-align:center">あと' + d.weekRemaining + '問 ／ 残り' + d.weekDaysLeft + '日<span class="small dim" style="margin-left:4px;font-weight:500">（' + fmtMD(d.weekStart) + '〜' + fmtMD(d.weekEnd) + '）</span></p>';
+  } else {
+    h += '<p class="sm2 xl dim" style="margin:8px 0 0;text-align:center">直前フェーズ：新規は止めて復習とミスノートのみ</p>';
+  }
+  h += '<p class="small dim" style="margin:4px 0 0;text-align:center">ノルマは新規問題だけ（復習は別枠）。未達分は翌週に繰り越しません' +
+    (d.weekNewTarget > 0 && d.weekNewTarget < 100 ? ' ※問題バンクの未出題が残り少ないため、今週の目標は残りの分だけになっています' : "") + '</p>';
+  /* 今日のおすすめ分 */
+  h += '<div style="margin-top:16px;border-top:1px solid var(--border);padding-top:12px"><h3 class="fd xl" style="font-size:16px">今日のおすすめ分</h3>' +
+    '<p class="sm2 xl" style="margin:4px 0 0">' + esc(d.todayLabel) + '</p>' +
+    '<div style="margin-top:8px;display:grid;grid-template-columns:1fr 1fr;gap:12px">' +
+    '<div class="card2" style="text-align:center"><p class="xl dim" style="margin:0;font-size:11px">今日の新規（目安 ' + d.todayRecommended + '問）</p><p class="fd xl" style="margin:0;font-size:30px">' + d.todayNewDone + '<span style="font-size:16px" class="dim">問</span></p></div>' +
+    '<div class="card2" style="text-align:center;' + (d.reviewDue > 0 ? "background:var(--coral);color:#fff" : "") + '"><p class="xl" style="margin:0;font-size:11px;' + (d.reviewDue > 0 ? "color:rgba(255,255,255,.85)" : "color:var(--dim)") + '">復習（忘却曲線・別枠）</p><p class="fd xl" style="margin:0;font-size:30px">' + d.reviewDue + '問</p></div></div>';
+  if (d.todayRecommended > 0) h += '<div class="bar" style="margin-top:8px;height:8px" role="progressbar" aria-label="今日のおすすめ分の進捗" aria-valuenow="' + todayPct + '" aria-valuemin="0" aria-valuemax="100"><div style="width:' + todayPct + '%;background:var(--accent)"></div></div>';
+  h += '<p class="small dim" style="margin:4px 0 0">目安は平日10問・土日25問（合計で週100問）。あくまで目安で、解いた分は曜日を問わず今週の合計に積み上がります。新規は1回5問のセッションで積み上げます</p></div>';
+  /* 開始ボタン */
+  h += '<div style="margin-top:16px;display:flex;flex-direction:column;gap:8px">';
+  if (d.reviewDue > 0) h += '<button type="button" class="btn btn-coral fd" style="font-size:18px" onclick="startSession(\'review\')">⏰ 復習をはじめる（' + d.reviewDue + '問）</button>';
+  if (d.weekNewTarget > 0) h += '<button type="button" class="btn btn-accent fd" style="font-size:18px" onclick="startSession(\'quest\')">' + (d.weekAchieved ? "⚔️ 今日のおすすめ分（今週達成！さらに解く）" : "⚔️ 今日のおすすめ分を解く（今週 あと" + d.weekRemaining + "問）") + '</button>';
+  if (d.phase >= 3) h += '<button type="button" class="btn btn-surface2 fd" onclick="startSession(\'mock\')">📝 本番形式モック（全問題）</button>';
+  h += '</div></section>';
+  /* 科目別ゲージ */
+  h += '<section aria-label="科目別ステータス" style="margin-top:24px"><h2 class="fd xl" style="font-size:18px">科目別ステータス</h2>' +
+    '<p class="small dim" style="margin:0">正答率の縦線は足切りライン（50%）。全科目で超えることが合格の条件。</p><div style="margin-top:12px;display:flex;flex-direction:column;gap:12px">';
+  d.subjects.forEach(s => {
+    const accPct = Math.round(s.accuracy * 100);
+    const danger = s.attempts >= 3 && s.accuracy < 0.5;
+    h += '<div class="card" style="padding:12px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px">' +
+      '<span class="fd xl" style="color:' + SUBJECT_COLORS[s.subject] + '">' + s.subject + '</span>' +
+      '<span class="small dim">' + s.attempts + '問解答 ／ 制覇率 ' + Math.round(s.coverage * 100) + '%</span></div>' +
+      '<div style="position:relative;margin-top:8px;height:16px;border-radius:999px;background:var(--surface2)">' +
+      '<div style="height:100%;border-radius:999px;width:' + accPct + '%;background:' + (danger ? "var(--coral)" : SUBJECT_COLORS[s.subject]) + '"></div>' +
+      '<div aria-hidden="true" style="position:absolute;top:-3px;left:50%;height:22px;width:3px;border-radius:2px;background:#fff"></div></div>' +
+      '<p class="small" style="margin:4px 0 0">正答率 <span class="xl" ' + (danger ? 'style="color:var(--coral)"' : "") + '>' + (s.attempts > 0 ? accPct + "%" : "—") + '</span>' +
+      (danger ? '<span class="xl" style="margin-left:8px;color:var(--coral)">⚠ 足切り注意</span>' : "") +
+      (s.attempts >= 3 && s.accuracy >= 0.5 ? '<span class="xl" style="margin-left:8px;color:var(--mint)">足切りライン超え</span>' : "") + '</p></div>';
+  });
+  h += '</div></section>';
+  /* ミスノート */
+  h += '<button type="button" class="card" style="margin-top:20px;width:100%;text-align:left" aria-label="ミスノートを開く（' + d.mistCount + '問）" onclick="goTab(\'mist\')">' +
+    '<span class="fd xl" style="font-size:18px">📕 ミスノート</span><span class="sm2 dim" style="margin-left:8px">' + (d.mistCount > 0 ? d.mistCount + "問が復習待ち" : "まだ空です") + '</span>' +
+    '<span class="dim" aria-hidden="true" style="float:right">›</span></button>';
+  /* 勉強タイマー */
+  const tsec = timerSeconds();
+  h += '<section aria-label="勉強タイマー" class="card" style="margin-top:20px"><h2 class="fd xl" style="font-size:18px">勉強タイマー</h2>' +
+    '<div class="chips" style="margin-top:8px" role="group" aria-label="タイマーの科目">' + subjectPills(timer.subject, "timerSetSubject") + '</div>' +
+    '<p id="timer-clock" class="fd xl" style="margin:12px 0 0;text-align:center;font-size:36px;font-variant-numeric:tabular-nums">' + fmtClock(tsec) + '</p>' +
+    '<p class="small dim" style="margin:0;text-align:center">今日の記録 ' + fmtDuration(d.todayStudySeconds) + '</p><div style="margin-top:12px;display:flex;gap:8px">';
+  if (timer.start !== null){
+    h += '<button type="button" class="btn btn-surface2" style="flex:1" onclick="timerPause()">一時停止</button>' +
+         '<button type="button" class="btn btn-accent fd" style="flex:1" onclick="timerStop()">停止して記録</button>';
+  } else {
+    h += '<button type="button" class="btn btn-accent fd" style="flex:1" onclick="timerStart()">▶ ' + (tsec > 0 ? "再開" : "スタート") + '</button>';
+    if (tsec > 0) h += '<button type="button" class="btn btn-surface2" style="flex:1" onclick="timerStop()">停止して記録</button>';
+  }
+  h += '</div></section></div>';
+  return h;
+}
+function timerSetSubject(s){ timer.subject = s; render(); }
+function timerStart(){ timer.start = Date.now(); render(); }
+function timerPause(){ timer.accum = timerSeconds(); timer.start = null; render(); }
+function timerStop(){
+  const secs = timerSeconds(); timer.start = null; timer.accum = 0;
+  if (secs >= 10){ logStudy(timer.subject, secs); setNotice(timer.subject + "の勉強時間 " + fmtDuration(secs) + " を記録しました"); }
+  else setNotice("10秒未満のため記録しませんでした");
+}
+
+/* ================= 解く（ランチャー） ================= */
+function solveHtml(){
+  const d = getHome();
+  const modes = [
+    { mode: "quest", title: "⚔️ 今日のおすすめ分", desc: d.weekNewTarget > 0 ? "今日の科目から新規問題。1回5問ずつ解いて今週のノルマ（" + d.weekNewDone + "/" + d.weekNewTarget + "問・あと" + d.weekRemaining + "問）に積み上げる。今日の目安は" + d.todayRecommended + "問" : "今日の科目から出題。1回5問のセッション", badge: d.weekNewTarget > 0 ? "今週 " + d.weekNewDone + "/" + d.weekNewTarget + "問" : null },
+    { mode: "review", title: "⏰ 忘却曲線の復習", desc: "翌日→3日→1週→2週→1ヶ月の間隔で再出題", badge: d.reviewDue > 0 ? d.reviewDue + "問待ち" : null },
+    { mode: "mist", title: "📕 ミスノート特訓", desc: "間違えた問題だけを解き直す", badge: d.mistCount > 0 ? d.mistCount + "問" : null },
+    { mode: "mini", title: "🎲 ミニテスト", desc: "全科目ミックス10問。日曜の総復習にも", badge: null },
+    { mode: "mock", title: "📝 本番形式モック", desc: "問題バンク全問をシャッフルして出題。模試フェーズの中心", badge: null }
+  ];
+  let h = '<div style="padding-top:16px"><h2 class="fd xl" style="font-size:24px">バトルを選ぶ</h2><div style="margin-top:16px;display:flex;flex-direction:column;gap:12px">';
+  modes.forEach(m => {
+    h += '<button type="button" class="modecard" onclick="startSession(\'' + m.mode + '\')"><span class="fd xl" style="font-size:18px">' + m.title + '</span>' +
+      (m.badge ? '<span class="badge">' + esc(m.badge) + '</span>' : "") +
+      '<span class="sm2 dim" style="display:block;margin-top:4px">' + esc(m.desc) + '</span></button>';
+  });
+  h += '</div><h3 class="fd xl" style="margin-top:24px;font-size:18px">科目別演習（5問）</h3><div style="margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px">';
+  SUBJECTS.forEach(s => {
+    h += '<button type="button" class="modecard" onclick="startSession(\'subject\',\'' + s + '\')"><span class="fd xl" style="font-size:18px;color:' + SUBJECT_COLORS[s] + '">' + s + '</span><span class="small dim" style="display:block;margin-top:4px">未出題の問題から優先出題</span></button>';
+  });
+  h += '</div></div>';
+  return h;
+}
+
+/* ================= クイズ ================= */
+function startSession(mode, subject){
+  const qs = pickSession(mode, subject);
+  if (qs.length === 0){
+    setNotice(mode === "review" ? "今日が期限の復習はありません。よく定着しています！" : mode === "mist" ? "ミスノートは空です。間違えた問題がここに貯まります。" : "出題できる問題がありませんでした。");
+    return;
+  }
+  noticeMsg = null;
+  session = { mode, questions: qs, index: 0, selected: null, result: null, combo: 0, bestCombo: 0, correctCount: 0, xpEarned: 0, finished: false };
+  window.scrollTo(0, 0); render();
+}
+function chooseAnswer(i){
+  if (!session || session.result) return;
+  const q = session.questions[session.index];
+  const res = answerQuestion(q.id, i, session.combo + 1);
+  session.selected = i; session.result = res;
+  session.combo = res.correct ? session.combo + 1 : 0;
+  session.bestCombo = Math.max(session.bestCombo, session.combo);
+  session.correctCount += res.correct ? 1 : 0;
+  session.xpEarned += res.xpEarned;
+  render();
+}
+function nextQuestion(){
+  if (!session) return;
+  if (session.index + 1 >= session.questions.length) session.finished = true;
+  else { session.index += 1; session.selected = null; session.result = null; }
+  window.scrollTo(0, 0); render();
+}
+function exitSession(){ session = null; window.scrollTo(0, 0); render(); }
+function quizHtml(){
+  const s = session;
+  if (s.finished){
+    const pct = s.questions.length ? Math.round(s.correctCount / s.questions.length * 100) : 0;
+    return '<div style="padding-top:40px;text-align:center"><p style="font-size:48px;margin:0" aria-hidden="true">🏆</p>' +
+      '<h2 class="fd xl" style="margin-top:12px;font-size:30px">クエスト結果</h2><p class="dim" style="margin:8px 0 0">' + esc(MODE_LABELS[s.mode] || "演習") + '</p>' +
+      '<div style="margin:24px auto 0;max-width:24rem;display:grid;grid-template-columns:repeat(3,1fr);gap:12px">' +
+      '<div class="card2"><p class="small dim" style="margin:0">正解</p><p class="fd xl" style="margin:0;font-size:24px">' + s.correctCount + '<span class="sm2 dim">/' + s.questions.length + '</span></p></div>' +
+      '<div class="card2"><p class="small dim" style="margin:0">正答率</p><p class="fd xl" style="margin:0;font-size:24px">' + pct + '%</p></div>' +
+      '<div class="card2"><p class="small dim" style="margin:0">最大コンボ</p><p class="fd xl" style="margin:0;font-size:24px">🔥' + s.bestCombo + '</p></div></div>' +
+      '<p class="xp-float fd xl" style="margin-top:20px;font-size:24px;color:var(--accent)">+' + s.xpEarned + ' XP ゲット！</p>' +
+      '<button type="button" class="btn btn-accent fd" style="margin:32px auto 0;max-width:24rem;font-size:18px" onclick="exitSession()">ホームへ戻る</button></div>';
+  }
+  const q = s.questions[s.index], r = s.result;
+  let h = '<div style="padding-top:16px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px">' +
+    '<button type="button" class="pillbtn" aria-label="セッションをやめる" onclick="exitSession()">✕ やめる</button>' +
+    '<p class="sm2 xl dim" style="margin:0">' + esc(MODE_LABELS[s.mode] || "") + ' ' + (s.index + 1) + ' / ' + s.questions.length + '問</p>' +
+    '<p class="fd xl ' + (s.combo >= 2 ? "combo-pop" : "") + '" style="margin:0;font-size:18px;color:' + (s.combo >= 2 ? "var(--coral)" : "var(--dim)") + '" aria-label="現在のコンボ ' + s.combo + '">🔥' + s.combo + '</p></div>' +
+    '<div class="bar" style="margin-top:12px;height:8px" role="progressbar" aria-label="セッション進捗" aria-valuenow="' + (s.index + 1) + '" aria-valuemin="1" aria-valuemax="' + s.questions.length + '"><div style="width:' + ((s.index + (r ? 1 : 0)) / s.questions.length * 100) + '%;background:var(--accent)"></div></div>' +
+    '<div class="chips" style="margin-top:16px"><span class="chip" style="background:' + SUBJECT_COLORS[q.subject] + ';color:#10182b">' + q.subject + '</span>' +
+    '<span class="chip">' + esc(q.unit) + '</span><span class="chip" aria-label="難易度 星' + q.stars + '">' + starsLabel(q.stars) + '</span></div>' +
+    '<h2 style="margin-top:16px;font-size:18px;font-weight:700;line-height:1.7">' + esc(q.text) + '</h2>' +
+    '<div style="margin-top:16px;display:flex;flex-direction:column;gap:8px" role="group" aria-label="選択肢">';
+  q.choices.forEach((choice, i) => {
+    let cls = "choice", mark = "";
+    if (r){
+      if (r.correctIndex === i){ cls += " ok"; mark = '<span style="margin-left:8px;font-weight:700;color:var(--mint)">✓ 正解</span>'; }
+      else if (s.selected === i){ cls += " ng"; mark = '<span style="margin-left:8px;font-weight:700;color:var(--coral)">✗ 不正解</span>'; }
+      else cls += " faded";
+    }
+    h += '<button type="button" class="' + cls + '" ' + (r ? "disabled" : "") + ' aria-label="選択肢' + (i + 1) + ': ' + esc(choice) + '" onclick="chooseAnswer(' + i + ')"><span class="num">' + (i + 1) + '.</span>' + esc(choice) + mark + '</button>';
+  });
+  h += '</div>';
+  if (r){
+    h += '<div class="xp-float card" style="margin-top:16px"><p class="fd xl" style="margin:0;font-size:20px;color:' + (r.correct ? "var(--mint)" : "var(--coral)") + '">' + (r.correct ? "🎉 正解！" : "💥 不正解…") + '<span style="margin-left:8px;font-size:16px;color:var(--accent)">+' + r.xpEarned + ' XP</span></p>' +
+      '<p class="sm2" style="margin:8px 0 0;line-height:1.7">' + esc(r.explanation) + '</p>' + vizHtml(r.visual) +
+      '<p class="small dim" style="margin:8px 0 0">出典：' + esc(r.sourceNote) + '</p>' +
+      '<p class="small xl dim" style="margin:4px 0 0">' + (r.graduated ? "この問題は復習を卒業しました 🎓" : r.nextDueDate ? "次回の復習：" + fmtMD(r.nextDueDate) + "（" + weekdayJa(r.nextDueDate) + "）" : "") + '</p>' +
+      '<button type="button" class="btn btn-accent fd" style="margin-top:16px;font-size:18px" onclick="nextQuestion()">' + (s.index + 1 >= s.questions.length ? "結果を見る" : "次の問題へ →") + '</button></div>';
+  }
+  h += '</div>';
+  return h;
+}
+
+/* ================= ポモドーロ（集中） ================= */
+function focusHtml(){
+  const d = getHome();
+  const isFocus = pomo.phase === "focus";
+  const total = pomoPhaseSeconds(pomo.phase), remaining = pomoRemaining();
+  const pct = total > 0 ? remaining / total * 100 : 0;
+  const CIRC = 2 * Math.PI * 100;
+  const ringColor = isFocus ? "var(--coral)" : "var(--mint)";
+  const started = pomoElapsed() > 0 || pomo.start !== null;
+  const phaseLabel = isFocus ? "集中" : pomo.phase === "break" ? "休憩" : "長い休憩";
+  let h = '<div style="padding-top:16px"><h2 class="fd xl" style="font-size:24px">🍅 ポモドーロ</h2>' +
+    '<p class="sm2 dim" style="margin:4px 0 0">集中25分 → 休憩5分。' + POMO_SETS + 'セット終わると長い休憩15分。集中が終わると、その科目の勉強時間に25分が自動で記録され、+' + POMO_XP + ' XP入ります。</p>' +
+    '<div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px">' +
+    '<div class="card" style="padding:12px;text-align:center"><p class="small xl dim" style="margin:0">今日のポモドーロ</p><p class="fd xl" style="margin:0;font-size:30px">🍅×' + d.pomodoroToday + '</p></div>' +
+    '<div class="card" style="padding:12px;text-align:center"><p class="small xl dim" style="margin:0">累計ポモドーロ</p><p class="fd xl" style="margin:0;font-size:30px">🍅×' + d.pomodoroTotal + '</p></div></div>';
+  if (pomo.banner) h += '<div role="status" class="xp-float card" style="margin-top:16px;border:2px solid var(--accent);text-align:center"><p class="fd xl" style="margin:0;line-height:1.7">' + esc(pomo.banner) + '</p></div>';
+  h += '<div class="chips" style="margin-top:20px" role="group" aria-label="ポモドーロの科目">' + subjectPills(pomo.subject, "pomoSetSubject") + '</div>' +
+    '<div style="margin-top:16px;display:flex;flex-direction:column;align-items:center">' +
+    '<p class="fd xl" style="margin:0;font-size:18px;color:' + ringColor + '">' + (isFocus ? phaseLabel + "中 ・ " + pomo.subject : phaseLabel) +
+    '<span class="sm2 dim" style="margin-left:8px">' + (pomo.phase === "longBreak" ? "全セット完了" : "セット " + (pomo.cycle + 1) + " / " + POMO_SETS) + '</span></p>' +
+    '<div style="position:relative;margin-top:8px;width:256px;height:256px;max-width:80vw;aspect-ratio:1">' +
+    '<svg viewBox="0 0 240 240" style="width:100%;height:100%" role="img" aria-label="残り時間 ' + fmtMS(remaining) + '">' +
+    '<circle cx="120" cy="120" r="100" fill="none" stroke="var(--surface2)" stroke-width="16"/>' +
+    '<circle id="pomo-ring" cx="120" cy="120" r="100" fill="none" stroke="' + ringColor + '" stroke-width="16" stroke-linecap="round" stroke-dasharray="' + CIRC + '" stroke-dashoffset="' + (CIRC * (1 - pct / 100)) + '" transform="rotate(-90 120 120)"/></svg>' +
+    '<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">' +
+    '<span id="pomo-clock" class="fd xl" style="font-size:56px;font-variant-numeric:tabular-nums">' + fmtMS(remaining) + '</span>' +
+    '<span class="sm2 xl dim">' + (pomo.start !== null ? "進行中…" : started ? "一時停止中" : "待機中") + '</span></div></div>' +
+    '<div style="display:flex;gap:6px" aria-label="サイクル進捗">';
+  for (let i = 0; i < POMO_SETS; i++){
+    const filled = pomo.phase === "longBreak" ? true : i < pomo.cycle;
+    h += '<span style="font-size:20px" aria-hidden="true">' + (filled ? "🍅" : "⚪") + '</span>';
+  }
+  h += '</div><p class="small dim" style="margin:4px 0 0">このサイクルの完了セット：' + (pomo.phase === "longBreak" ? POMO_SETS : pomo.cycle) + ' / ' + POMO_SETS + '</p></div>' +
+    '<div style="margin-top:16px;display:flex;gap:8px">';
+  if (pomo.start !== null) h += '<button type="button" class="btn btn-surface2" style="flex:1" onclick="pomoPause()">一時停止</button>';
+  else h += '<button type="button" class="btn fd" style="flex:1;font-size:18px;background:' + ringColor + ';color:#10182b" onclick="pomoStart()">▶ ' + (started ? "再開" : isFocus ? "集中スタート" : "休憩スタート") + '</button>';
+  h += '<button type="button" class="btn btn-surface2" style="flex:0 0 auto;width:auto;padding-left:20px;padding-right:20px" ' + (!started && pomo.start === null ? "disabled" : "") + ' onclick="pomoReset()">リセット</button></div>';
+  if (!isFocus) h += '<button type="button" class="btn btn-surface" style="margin-top:8px" onclick="pomoSkipBreak()">休憩を終えて次の集中へ →</button>';
+  if (started && !pomo.interruptOpen) h += '<button type="button" class="btn btn-ghost" style="margin-top:8px" onclick="pomoInterruptToggle(true)">中断する</button>';
+  if (pomo.interruptOpen){
+    h += '<div class="card" style="margin-top:12px"><p class="xl" style="margin:0">' + (isFocus ? "中断しますか？ 経過した " + fmtDuration(pomoElapsed()) + " を" + pomo.subject + "の勉強時間に記録できます（ポモドーロの完了にはなりません）" : "休憩を中断しますか？") + '</p><div style="margin-top:12px;display:flex;flex-direction:column;gap:8px">';
+    if (isFocus) h += '<button type="button" class="btn btn-accent fd" onclick="pomoInterruptFinish(true)">経過分を記録して中断</button>';
+    h += '<button type="button" class="btn btn-surface2" onclick="pomoInterruptFinish(false)">' + (isFocus ? "記録せず中断" : "中断する") + '</button>' +
+      '<button type="button" class="btn" style="font-size:14px;color:var(--dim)" onclick="pomoInterruptToggle(false)">やっぱり続ける</button></div></div>';
+  }
+  h += '<p class="small dim" style="margin-top:20px;line-height:1.7">休憩が終わっても次の集中は自動では始まりません。画面の表示を確認して、手動でスタートしてください。自由な長さで測りたいときは、ホームの「勉強タイマー」がそのまま使えます。</p></div>';
+  return h;
+}
+function pomoSetSubject(s){ pomo.subject = s; pomoResetTo(pomo.phase, pomo.cycle); render(); }
+function pomoStart(){ pomo.banner = null; pomo.start = Date.now(); render(); }
+function pomoPause(){ pomo.accum = pomoElapsed(); pomo.start = null; render(); }
+function pomoReset(){ pomoResetTo(pomo.phase, pomo.cycle); render(); }
+function pomoSkipBreak(){ pomoResetTo("focus", pomo.cycle); pomo.banner = null; render(); }
+function pomoInterruptToggle(open){ pomo.interruptOpen = open; render(); }
+function pomoInterruptFinish(recordElapsed){
+  const elapsed = pomoElapsed(), wasFocus = pomo.phase === "focus";
+  if (wasFocus && recordElapsed && elapsed >= 10){
+    logStudy(pomo.subject, elapsed);
+    noticeMsg = "中断しました。経過した " + fmtDuration(elapsed) + " を" + pomo.subject + "の勉強時間に記録しました（ポモドーロとしては未完了）";
+  } else {
+    noticeMsg = wasFocus ? "中断しました。経過時間は記録しませんでした" : "休憩を中断しました";
+  }
+  pomoResetTo(pomo.phase, pomo.cycle); render();
+}
+
+/* ================= 記録 ================= */
+function recordsHtml(){
+  const d = getStats();
+  const maxMinutes = Math.max(10, ...d.last7Days.map(x => x.studyMinutes));
+  const maxAttempts = Math.max(5, ...d.last7Days.map(x => x.attempts));
+  const overallAcc = d.totalAttempts > 0 ? Math.round(d.totalCorrect / d.totalAttempts * 100) : 0;
+  let h = '<div style="padding-top:16px"><h2 class="fd xl" style="font-size:24px">記録</h2>' +
+    '<div style="margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:12px">' +
+    '<div class="card"><p class="small xl dim" style="margin:0">累計勉強時間</p><p class="fd xl" style="margin:0;font-size:24px">' + fmtDuration(d.totalStudySeconds) + '</p><p class="small dim" style="margin:4px 0 0">今日 ' + fmtDuration(d.todayStudySeconds) + ' ／ 今週 ' + fmtDuration(d.weekStudySeconds) + '</p></div>' +
+    '<div class="card"><p class="small xl dim" style="margin:0">解いた問題</p><p class="fd xl" style="margin:0;font-size:24px">' + d.totalAttempts + '<span class="sm2 dim">問</span></p><p class="small dim" style="margin:4px 0 0">全体正答率 ' + (d.totalAttempts > 0 ? overallAcc + "%" : "—") + ' ／ 🔥' + d.streak + '日連続</p></div>' +
+    '<div class="card"><p class="small xl dim" style="margin:0">ポモドーロ（累計）</p><p class="fd xl" style="margin:0;font-size:24px">🍅×' + d.pomodoroTotal + '</p><p class="small dim" style="margin:4px 0 0">今日 🍅×' + d.pomodoroToday + ' ／ 集中で稼いだXP +' + (d.pomodoroTotal * 5) + '</p></div>' +
+    '<div class="card"><p class="small xl dim" style="margin:0">総XP</p><p class="fd xl" style="margin:0;font-size:24px">' + d.totalXp + '<span class="sm2 dim"> XP</span></p><p class="small dim" style="margin:4px 0 0">Lv.' + d.level + ' ' + esc(d.levelTitle) + '</p></div></div>';
+  /* 週ごとのノルマ */
+  h += '<h3 class="fd xl" style="margin-top:24px;font-size:18px">週ごとのノルマ（新規100問／週）</h3><p class="small dim" style="margin:0">月曜〜日曜で数えます。復習は含みません。未達分は翌週に繰り越されません。</p>';
+  if (d.weeklyProgress.length === 0) h += '<p class="sm2 dim" style="margin-top:12px">まだ週の記録がありません。</p>';
+  else {
+    h += '<div style="margin-top:12px;display:flex;flex-direction:column;gap:8px">';
+    d.weeklyProgress.forEach(w => {
+      const pct = w.target > 0 ? Math.min(100, Math.round(w.newDone / w.target * 100)) : 100;
+      h += '<div class="weekitem' + (w.isCurrent ? " now" : "") + '"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px">' +
+        '<span class="sm2 xl">' + fmtMD(w.weekStart) + '〜' + fmtMD(w.weekEnd) + (w.isCurrent ? '<span class="chip" style="margin-left:8px;background:var(--accent);color:#10182b">今週</span>' : "") + '</span>' +
+        '<span class="sm2 xl">' + (w.target > 0 ? w.newDone + '<span class="small dim"> / ' + w.target + '問</span>' + (w.achieved ? '<span class="xl" style="margin-left:8px;color:var(--mint)">🎉 達成</span>' : "") : '<span class="small dim">直前期（新規なし）</span>') + '</span></div>' +
+        (w.target > 0 ? '<div class="bar" style="margin-top:8px;height:8px" role="progressbar" aria-label="' + fmtMD(w.weekStart) + 'の週のノルマ進捗" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100"><div style="width:' + pct + '%;background:var(--mint)"></div></div>' : "") + '</div>';
+    });
+    h += '</div>';
+  }
+  /* 直近7日グラフ */
+  const chart = (title, key, color, max) =>
+    '<h3 class="fd xl" style="margin-top:24px;font-size:18px">' + title + '</h3><div class="card" style="margin-top:12px;display:flex;align-items:flex-end;gap:8px" aria-label="' + title + 'グラフ">' +
+    d.last7Days.map(day => '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px"><span style="font-size:10px" class="dim">' + day[key] + '</span><div style="width:100%;border-radius:4px 4px 0 0;background:' + color + ';height:' + Math.max(4, day[key] / max * 90) + 'px"></div><span style="font-size:10px;font-weight:700" class="dim">' + fmtMD(day.date) + '(' + weekdayJa(day.date) + ')</span></div>').join("") + '</div>';
+  h += chart("直近7日の勉強時間（分）", "studyMinutes", "var(--accent)", maxMinutes);
+  h += chart("直近7日の解答数（問）", "attempts", "var(--mint)", maxAttempts);
+  /* 科目別の成績 */
+  h += '<h3 class="fd xl" style="margin-top:24px;font-size:18px">科目別の成績</h3><div style="margin-top:12px;display:flex;flex-direction:column;gap:12px">';
+  d.subjects.forEach(s => {
+    h += '<div class="card"><div style="display:flex;align-items:center;justify-content:space-between"><span class="fd xl" style="color:' + SUBJECT_COLORS[s.subject] + '">' + s.subject + '</span><span class="small dim">勉強時間 ' + fmtDuration(s.studySeconds) + '</span></div>' +
+      '<div style="margin-top:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">' +
+      '<div><p style="margin:0;font-size:10px" class="dim">正答率</p><p class="fd xl" style="margin:0;font-size:18px">' + (s.attempts > 0 ? Math.round(s.accuracy * 100) + "%" : "—") + '</p></div>' +
+      '<div><p style="margin:0;font-size:10px" class="dim">解答数</p><p class="fd xl" style="margin:0;font-size:18px">' + s.attempts + '問</p></div>' +
+      '<div><p style="margin:0;font-size:10px" class="dim">制覇率</p><p class="fd xl" style="margin:0;font-size:18px">' + s.answeredUnique + '/' + s.bankTotal + '問</p></div></div></div>';
+  });
+  h += '</div>';
+  /* データ管理 */
+  h += '<h3 class="fd xl" style="margin-top:28px;font-size:18px">データの管理（公開版）</h3>' +
+    '<p class="small dim" style="margin:4px 0 0;line-height:1.7">記録はこの端末のブラウザ内（localStorage）にだけ保存され、Muse内アプリ版とは連動しません。機種変更やブラウザのデータ削除に備えて、書き出し（バックアップ）ができます。</p>' +
+    '<div style="margin-top:12px;display:flex;flex-direction:column;gap:8px">' +
+    '<button type="button" class="btn btn-surface2" onclick="exportData()">⬇ 記録を書き出す（JSON）</button>' +
+    '<label class="btn btn-surface2" for="import-file" style="cursor:pointer">⬆ 記録を読み込む（JSON）</label>' +
+    '<input type="file" id="import-file" accept="application/json,.json" onchange="importData(this)">';
+  if (resetArmed) h += '<button type="button" class="btn btn-coral" onclick="resetData()">本当に全ての記録を消す（元に戻せません）</button>' +
+    '<button type="button" class="btn" style="color:var(--dim);font-size:14px" onclick="cancelReset()">やっぱりやめる</button>';
+  else h += '<button type="button" class="btn btn-ghost" onclick="armReset()">記録をすべてリセット</button>';
+  h += '</div></div>';
+  return h;
+}
+function exportData(){
+  const blob = new Blob([JSON.stringify(DB)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "kenchikushi-benkyo-backup-" + jstToday() + ".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  setNotice("記録を書き出しました");
+}
+function importData(input){
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const d = JSON.parse(String(reader.result));
+      if (!d || typeof d.progress !== "object" || d.progress === null || !Array.isArray(d.attempts) || !Array.isArray(d.sessions) || !Array.isArray(d.pomodoros)) throw new Error("bad shape");
+      DB = d; saveDB(); resetArmed = false; setNotice("記録を読み込みました");
+    } catch (e) { setNotice("読み込めませんでした。書き出したJSONファイルを選んでください"); }
+  };
+  reader.readAsText(file);
+  input.value = "";
+}
+function armReset(){ resetArmed = true; render(); }
+function cancelReset(){ resetArmed = false; render(); }
+function resetData(){
+  DB = { progress: {}, attempts: [], sessions: [], pomodoros: [] };
+  saveDB(); resetArmed = false; session = null;
+  setNotice("記録をすべてリセットしました");
+}
+
+/* ================= 計画 ================= */
+function scheduleHtml(){
+  const today = jstToday(), cur = currentWeek(today), weeks = buildSchedule();
+  const phases = [
+    { phase: 1, name: "基礎固め", range: "第1〜16週", desc: "講座テキストで単元を学び、対応する過去問を1周。曜日ローテーション：月=法規／火=構造／水=環境・設備／木=法規／金=施工／土=計画＋弱点／日=復習＋ミニテスト。ノルマは新規100問／週（目安は平日10問・土日25問、復習は別枠）。週100問ペースで過去問1,155問を約12週で1周できる計算で、基礎フェーズ16週の中に収まります" },
+    { phase: 2, name: "過去問2周目＋弱点つぶし", range: "第17〜26週", desc: "間違えた問題と★の多い問題を中心に。法規・構造を厚めに配分" },
+    { phase: 3, name: "模試フェーズ", range: "第27〜32週", desc: "週1回、本番形式125問の模試と時間配分の練習。科目別足切りチェック" },
+    { phase: 4, name: "直前仕上げ", range: "第33〜34週", desc: "新規は止めて、忘却曲線の復習とミスノートのみ" }
+  ];
+  let h = '<div style="padding-top:16px"><h2 class="fd xl" style="font-size:24px">合格スケジュール</h2>' +
+    '<p class="sm2 dim" style="margin:4px 0 0">' + fmtMD(START_DATE) + '開始 → 試験 ' + fmtMD(EXAM_DATE) + '（日）／ 全' + TOTAL_WEEKS + '週・現在 第' + cur + '週</p>' +
+    '<p class="sm2 dim" style="margin:4px 0 0">進め方のノルマは「新規100問／週（月曜〜日曜）」。目安は平日10問・土日25問で、復習は別枠です。未達分は翌週に繰り越しません。</p>' +
+    '<div style="margin-top:16px;display:flex;flex-direction:column;gap:12px">';
+  phases.forEach(p => {
+    h += '<section class="card" aria-label="フェーズ' + p.phase + ' ' + p.name + '"><h3 class="fd xl" style="font-size:18px">フェーズ' + p.phase + ' ' + p.name + '<span class="small dim" style="margin-left:8px">' + p.range + '</span></h3><p class="sm2 dim" style="margin:4px 0 0">' + p.desc + '</p></section>';
+  });
+  h += '</div><h3 class="fd xl" style="margin-top:24px;font-size:18px">34週の全体像</h3><div style="margin-top:12px;display:flex;flex-direction:column;gap:8px">';
+  weeks.forEach(w => {
+    const isCurrent = w.week === cur, isPast = w.week < cur;
+    h += '<div class="weekitem' + (isCurrent ? " now" : "") + '"' + (isPast ? ' style="opacity:.6"' : "") + (isCurrent ? ' aria-current="true"' : "") + '>' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span class="fd xl">第' + w.week + '週' +
+      (isCurrent ? '<span class="chip" style="margin-left:8px;background:var(--accent);color:#10182b">現在地</span>' : "") +
+      (isPast ? '<span class="small" style="margin-left:8px;color:var(--mint)">✓ 通過</span>' : "") + '</span>' +
+      '<span class="small dim">' + fmtMD(w.start) + '〜' + fmtMD(w.end) + ' ／ ' + esc(w.phaseName) + '</span></div>' +
+      '<p class="sm2 dim" style="margin:4px 0 0">' + esc(w.focus) + '</p></div>';
+  });
+  h += '</div><p class="small dim" style="margin-top:16px;line-height:1.7">試験は5科目・全125問の四肢択一（計画20／環境・設備20／法規30／構造30／施工25）。各科目に足切り（過半）があり、総得点の合格基準は年により88〜94点。苦手科目を作らないことが最重要。</p></div>';
+  return h;
+}
+
+/* ================= ミスノート ================= */
+function mistHtml(){
+  const items = Object.keys(DB.progress).filter(id => DB.progress[id].attempts > 0 && DB.progress[id].last === 0)
+    .sort((a, b) => (DB.progress[b].updated || 0) - (DB.progress[a].updated || 0))
+    .map(id => ({ q: QMAP[id], p: DB.progress[id] })).filter(x => x.q);
+  let h = '<div style="padding-top:16px"><h2 class="fd xl" style="font-size:24px">📕 ミスノート</h2>' +
+    '<p class="sm2 dim" style="margin:4px 0 0">最後に間違えた問題が自動で貯まります。正解すると復習サイクルに戻り、繰り返し正解で卒業します。</p>';
+  if (items.length > 0) h += '<button type="button" class="btn btn-coral fd" style="margin-top:16px;font-size:18px" onclick="startSession(\'mist\')">ミスだけ解き直す（最大10問）</button>';
+  if (items.length === 0) h += '<p class="dim" style="margin-top:40px;text-align:center">ミスノートは空です。問題を解いて間違えると、ここに自動で貯まります。</p>';
+  else {
+    h += '<div style="margin-top:16px;display:flex;flex-direction:column;gap:12px">';
+    items.forEach(({ q, p }) => {
+      h += '<div class="card"><div class="chips"><span class="chip" style="background:' + SUBJECT_COLORS[q.subject] + ';color:#10182b">' + q.subject + '</span>' +
+        '<span class="chip">' + esc(q.unit) + '</span><span class="chip">' + starsLabel(q.stars) + '</span><span class="chip">' + p.attempts + '回挑戦</span>' +
+        (p.due ? '<span class="chip">次回復習 ' + fmtMD(p.due) + '</span>' : "") + '</div>' +
+        '<p class="xl" style="margin:8px 0 0;line-height:1.7">' + esc(q.text) + '</p>' +
+        '<p class="sm2" style="margin:8px 0 0"><span class="xl" style="color:var(--mint)">正解：</span>' + esc(q.choices[q.answer]) + '</p>' +
+        '<p class="sm2 dim" style="margin:4px 0 0;line-height:1.7">' + esc(q.explanation) + '</p>' + vizHtml(q.visual) + '</div>';
+    });
+    h += '</div>';
+  }
+  h += '</div>';
+  return h;
+}
+
+/* ================= レンダリング ================= */
+function render(){
+  renderTabbar();
+  let html = noticeHtml();
+  if (session) html += quizHtml();
+  else if (tab === "home") html += homeHtml();
+  else if (tab === "solve") html += solveHtml();
+  else if (tab === "focus") html += focusHtml();
+  else if (tab === "records") html += recordsHtml();
+  else if (tab === "schedule") html += scheduleHtml();
+  else if (tab === "mist") html += mistHtml();
+  app.innerHTML = html;
+  mountVisuals(app);
+}
+
+/* 1秒ティック：時計表示の更新とポモドーロのフェーズ終了検知 */
+setInterval(() => {
+  const tc = document.getElementById("timer-clock");
+  if (tc && timer.start !== null) tc.textContent = fmtClock(timerSeconds());
+  if (pomo.start !== null){
+    if (pomoRemaining() <= 0){ pomoPhaseEnd(); return; }
+    const pc = document.getElementById("pomo-clock");
+    if (pc){
+      const total = pomoPhaseSeconds(pomo.phase), remaining = pomoRemaining(), CIRC = 2 * Math.PI * 100;
+      pc.textContent = fmtMS(remaining);
+      const ring = document.getElementById("pomo-ring");
+      if (ring) ring.setAttribute("stroke-dashoffset", String(CIRC * (1 - (total > 0 ? remaining / total * 100 : 0) / 100)));
+    }
+  }
+}, 250);
+
+render();
+</script>
+</body>
+</html>
