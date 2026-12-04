@@ -1,0 +1,22 @@
+name: Rename index-full to index
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace index.html with index-full.html
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          rm -f index.html
+          git mv index-full.html index.html
+          git status --short
+          git commit -m "Replace index.html with repaired app (record recovery fixes)"
+          git push
