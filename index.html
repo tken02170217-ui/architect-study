@@ -161,16 +161,89 @@ function levelFromXp(xp){ let level = 1, need = 100, rest = xp; while (rest >= n
 
 /* ================= 保存（この端末のブラウザ内・localStorage） ================= */
 const LS_KEY = "kenchikushi-benkyo-public-v1";
+const LS_BACKUP_KEY = LS_KEY + "-backup";
+let noticeMsg = null;
+
+
+function emptyDB(){ return { progress: {}, attempts: [], sessions: [], pomodoros: [], questionSet: "verbatim" }; }
+function isEmptyDB(d){ return Object.keys(d.progress).length === 0 && d.attempts.length === 0 && d.sessions.length === 0 && d.pomodoros.length === 0; }
+
+/* 形が少し違う記録（旧形式・Muse内版の書き出し形式）でも、拾える項目は全部拾って正規化する。
+   以前は1項目でも欠けると記録全体を空として捨ててしまっていた。 */
+function normalizeDB(d){
+  if (!d || typeof d !== "object") return null;
+  const out = emptyDB();
+  const prog = d.progress;
+  const normProg = p => ({ stage: p.stage || 0, due: (p.due != null ? p.due : (p.dueDate != null ? p.dueDate : (p.due_date != null ? p.due_date : null))), attempts: p.attempts || 0, correct: (p.correct != null ? p.correct : (p.correctCount != null ? p.correctCount : (p.correct_count || 0))), last: (p.last != null ? p.last : (p.lastCorrect != null ? p.lastCorrect : (p.last_correct || 0))), updated: p.updated || p.updatedAt || p.updated_at || 0 });
+  if (Array.isArray(prog)){
+    prog.forEach(p => { if (!p) return; const id = p.questionId || p.question_id || p.id; if (id) out.progress[id] = normProg(p); });
+  } else if (prog && typeof prog === "object"){
+    Object.keys(prog).forEach(id => { if (prog[id]) out.progress[id] = normProg(prog[id]); });
+  }
+  if (Array.isArray(d.attempts)) out.attempts = d.attempts.filter(a => a && (a.questionId || a.question_id)).map(a => ({ questionId: a.questionId || a.question_id, subject: a.subject || "", correct: a.correct ? 1 : 0, xp: a.xp || 0, answeredOn: a.answeredOn || a.answered_on || "" }));
+  if (Array.isArray(d.sessions)) out.sessions = d.sessions.filter(s => s && typeof s.seconds === "number").map(s => ({ subject: s.subject || "", seconds: s.seconds, studiedOn: s.studiedOn || s.studied_on || "" }));
+  if (Array.isArray(d.pomodoros)) out.pomodoros = d.pomodoros.filter(s => s).map(s => ({ subject: s.subject || "", minutes: s.minutes || 25, completedOn: s.completedOn || s.completed_on || "" }));
+  if (d.questionSet === "summary" || d.question_set === "summary") out.questionSet = "summary";
+  return out;
+}
+
+/* extra 側の記録を base にマージする（問題ごとの進捗は「より進んでいる方」を残し、履歴は重複しない範囲で足す） */
+function mergeDBs(base, extra){
+  Object.keys(extra.progress).forEach(id => {
+    const a = base.progress[id], b = extra.progress[id];
+    if (!a || (b.attempts || 0) > (a.attempts || 0) || ((b.attempts || 0) === (a.attempts || 0) && (b.updated || 0) > (a.updated || 0))) base.progress[id] = b;
+  });
+  const mergeList = (list, extraList, keyFn) => {
+    const counts = {};
+    list.forEach(x => { const k = keyFn(x); counts[k] = (counts[k] || 0) + 1; });
+    extraList.forEach(x => { const k = keyFn(x); if (counts[k]) counts[k] -= 1; else list.push(x); });
+  };
+  mergeList(base.attempts, extra.attempts, a => [a.questionId, a.answeredOn, a.correct, a.xp].join("|"));
+  mergeList(base.sessions, extra.sessions, s => [s.subject, s.seconds, s.studiedOn].join("|"));
+  mergeList(base.pomodoros, extra.pomodoros, s => [s.subject, s.minutes, s.completedOn].join("|"));
+  /* 出題セットは、取り込む側が「要約」を明示している場合はそちらを引き継ぐ */
+  if (extra.questionSet === "summary") base.questionSet = "summary";
+  return base;
+}
+
 let DB = loadDB();
 function loadDB(){
+  let db = null, changed = false;
   try {
     const raw = localStorage.getItem(LS_KEY);
-    if (raw){ const d = JSON.parse(raw); if (d && d.progress && Array.isArray(d.attempts) && Array.isArray(d.sessions) && Array.isArray(d.pomodoros)){ if (d.questionSet !== "summary") d.questionSet = "verbatim"; return d; } }
-  } catch (e) { /* fall through */ }
-  return { progress: {}, attempts: [], sessions: [], pomodoros: [], questionSet: "verbatim" };
+    if (raw){
+      try { db = normalizeDB(JSON.parse(raw)); }
+      catch (e) { /* 読めないデータは消さずにバックアップへ退避する */ try { localStorage.setItem(LS_BACKUP_KEY, raw); } catch (e2) {} }
+    }
+    if (!db) db = emptyDB();
+    /* 旧キー・別名キーに残っている記録があれば拾う */
+    const legacyKeys = [];
+    for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && k !== LS_KEY && k !== LS_BACKUP_KEY && /kenchikushi|benkyo/.test(k)) legacyKeys.push(k); }
+    legacyKeys.forEach(k => {
+      try { const d = normalizeDB(JSON.parse(localStorage.getItem(k))); if (d && !isEmptyDB(d)){ mergeDBs(db, d); changed = true; } } catch (e) {}
+    });
+    if (changed){ try { localStorage.setItem(LS_KEY, JSON.stringify(db)); } catch (e) {} }
+  } catch (e) { if (!db) db = emptyDB(); }
+  return db;
 }
-let noticeMsg = null;
-function saveDB(){ try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch (e) { noticeMsg = "保存に失敗しました（ブラウザの保存容量を確認してください）"; } }
+function saveDB(){
+  try {
+    /* 既存の記録より解答数が少ない内容で上書きするときは、元の記録をバックアップに残す */
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw){ try { const cur = normalizeDB(JSON.parse(raw)); if (cur && cur.attempts.length > DB.attempts.length) localStorage.setItem(LS_BACKUP_KEY, raw); } catch (e) {} }
+    localStorage.setItem(LS_KEY, JSON.stringify(DB));
+  } catch (e) { noticeMsg = "保存に失敗しました（ブラウザの保存容量を確認してください）"; }
+}
+function loadBackupDB(){
+  try { const raw = localStorage.getItem(LS_BACKUP_KEY); if (!raw) return null; return normalizeDB(JSON.parse(raw)); } catch (e) { return null; }
+}
+function restoreBackup(){
+  const b = loadBackupDB();
+  if (!b) { setNotice("復元できるバックアップがありませんでした"); return; }
+  DB = b; resetArmed = false;
+  try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); } catch (e) {}
+  setNotice("バックアップから記録を復元しました");
+}
 
 /* ================= 集計 ================= */
 function totalXp(){ return DB.attempts.reduce((s, a) => s + a.xp, 0) + DB.pomodoros.length * POMO_XP; }
@@ -417,7 +490,7 @@ function homeHtml(){
   const xpPct = Math.min(100, Math.round(d.xpIntoLevel / d.xpForNext * 100));
   let h = '<div style="padding-top:16px">';
   /* 公開版の注記 */
-  h += '<div class="card2" style="margin-bottom:16px"><p class="sm2" style="margin:0">📱 <strong>公開版</strong>：記録はこの端末のブラウザ内に保存されます（Muse内アプリ版とは別の記録です）。ブラウザのデータを消すと記録も消えるので、大事な記録は「記録」タブから書き出してください。</p></div>';
+  h += '<div class="card2" style="margin-bottom:16px"><p class="sm2" style="margin:0">📱 <strong>公開版</strong>：記録はこの端末のブラウザ内に保存されます。Muse内アプリ版の学習記録は、お渡ししたバックアップJSONを「記録」タブの「記録を読み込む」から読み込むと引き継げます（今の記録に統合されます）。ブラウザのデータを消すと記録も消えるので、大事な記録は「記録」タブから書き出してください。</p></div>';
   /* カウントダウン＋レベル */
   h += '<section aria-label="試験カウントダウンとレベル"><div style="display:flex;align-items:flex-end;justify-content:space-between;gap:12px">' +
     '<div style="min-width:0"><p class="sm2 xl dim" style="margin:0">学科試験 ' + fmtMD(EXAM_DATE) + '（日）まで</p>' +
@@ -739,11 +812,13 @@ function recordsHtml(){
   h += '</div>';
   /* データ管理 */
   h += '<h3 class="fd xl" style="margin-top:28px;font-size:18px">データの管理（公開版）</h3>' +
-    '<p class="small dim" style="margin:4px 0 0;line-height:1.7">記録はこの端末のブラウザ内（localStorage）にだけ保存され、Muse内アプリ版とは連動しません。機種変更やブラウザのデータ削除に備えて、書き出し（バックアップ）ができます。</p>' +
+    '<p class="small dim" style="margin:4px 0 0;line-height:1.7">記録はこの端末のブラウザ内（localStorage）にだけ保存され、Muse内アプリ版とは連動しません。機種変更やブラウザのデータ削除に備えて、書き出し（バックアップ）ができます。記録が減るような上書きが起きる場合は、直前の記録が自動バックアップに残り、ここから復元できます。</p>' +
     '<div style="margin-top:12px;display:flex;flex-direction:column;gap:8px">' +
     '<button type="button" class="btn btn-surface2" onclick="exportData()">⬇ 記録を書き出す（JSON）</button>' +
     '<label class="btn btn-surface2" for="import-file" style="cursor:pointer">⬆ 記録を読み込む（JSON）</label>' +
     '<input type="file" id="import-file" accept="application/json,.json" onchange="importData(this)">';
+  const bkDB = loadBackupDB();
+  if (bkDB && bkDB.attempts.length > DB.attempts.length) h += '<button type="button" class="btn btn-surface2" onclick="restoreBackup()">↩ 自動バックアップから復元する（解答' + bkDB.attempts.length + '件の記録）</button>';
   if (resetArmed) h += '<button type="button" class="btn btn-coral" onclick="resetData()">本当に全ての記録を消す（元に戻せません）</button>' +
     '<button type="button" class="btn" style="color:var(--dim);font-size:14px" onclick="cancelReset()">やっぱりやめる</button>';
   else h += '<button type="button" class="btn btn-ghost" onclick="armReset()">記録をすべてリセット</button>';
@@ -765,10 +840,12 @@ function importData(input){
   const reader = new FileReader();
   reader.onload = () => {
     try {
-      const d = JSON.parse(String(reader.result));
-      if (!d || typeof d.progress !== "object" || d.progress === null || !Array.isArray(d.attempts) || !Array.isArray(d.sessions) || !Array.isArray(d.pomodoros)) throw new Error("bad shape");
-      if (d.questionSet !== "summary") d.questionSet = "verbatim";
-      DB = d; saveDB(); resetArmed = false; setNotice("記録を読み込みました");
+      const parsed = JSON.parse(String(reader.result));
+      const d = normalizeDB(parsed);
+      /* 記録らしい中身が無いファイルは弾く（今ある記録を壊さないため、読み込みは上書きではなくマージ） */
+      if (!d || isEmptyDB(d)) throw new Error("bad shape");
+      mergeDBs(DB, d);
+      saveDB(); resetArmed = false; setNotice("記録を読み込みました（今の記録と統合しました）");
     } catch (e) { setNotice("読み込めませんでした。書き出したJSONファイルを選んでください"); }
   };
   reader.readAsText(file);
